@@ -24,6 +24,11 @@
       "key": "apiKey",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "postId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -148,7 +153,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"postId\", String(pm.response.json().data.id));"
                 ]
               }
             }
@@ -171,6 +177,39 @@
               }
             },
             "url": "{{baseUrl}}/api/v1/posts"
+          }
+        },
+        {
+          "name": "글 수정",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}",
+            "body": {
+              "raw": "{\"title\":\"수정한 학습 글\",\"content\":\"작성자 본인의 API Key로 수정합니다.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "mode": "raw"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
