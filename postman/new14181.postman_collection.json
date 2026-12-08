@@ -29,6 +29,11 @@
       "key": "postId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "commentId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -211,6 +216,67 @@
               }
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "댓글 API",
+      "item": [
+        {
+          "request": {
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Content-Type"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\"content\":\"로그인한 회원의 댓글입니다.\"}"
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}/comments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"commentId\", String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ],
+          "name": "댓글 작성"
+        },
+        {
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}/comments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "name": "댓글 목록"
         }
       ]
     },
