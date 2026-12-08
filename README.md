@@ -52,3 +52,41 @@ git diff <이전-커밋> <이번-커밋>
 ## Postman 실습
 
 `postman/new14181.postman_collection.json`을 Import합니다. baseUrl은 기본적으로 `http://localhost:8080`이며, 포트를 바꾸면 해당 변수도 함께 바꿉니다. 단계별로 달라지는 설정은 21~24강 설명 문서를 따릅니다. 실제 로그인 API Key는 저장소에 올리지 않습니다.
+
+## 24강 완료 상태의 요청 흐름
+
+```mermaid
+sequenceDiagram
+    participant P as Postman
+    participant S as Spring Boot
+    participant D as H2 DB
+    P->>S: POST /api/v1/members/login (username, password)
+    S->>D: username으로 회원 조회
+    D-->>S: 회원과 저장된 API Key
+    S-->>P: 비밀번호 일치 시 data.apiKey 반환
+    Note over P: Post-response로 컬렉션 변수에 저장
+    P->>S: POST /api/v1/posts + Authorization Bearer
+    S->>D: API Key로 작성자 조회 후 글 저장
+    S-->>P: 201과 작성한 글 정보
+```
+
+| API | 인증 | 핵심 응답 |
+|---|---|---|
+| POST /api/v1/members | 필요 없음 | 회원가입 201 / 중복 아이디 409 |
+| POST /api/v1/members/login | 아이디·비밀번호 본문 | 로그인 200 / 일치하지 않으면 401 |
+| GET /api/v1/posts | 필요 없음 | 글 목록 200 |
+| POST /api/v1/posts | Authorization: Bearer API_KEY | 글 작성 201 / 없는 키 401 |
+
+이 범위는 글 작성에서 API Key 인증을 익히는 단계입니다. 모든 API에 공통 인증·인가를 적용한 상태는 아닙니다. 필수 Authorization 헤더 누락은 현재 MVC 설정에서 400입니다.
+
+최신 Postman 컬렉션은 24강 완성본입니다. 21~23강 설명은 각 학습 커밋 당시의 설정을 설명하므로, 동일하게 실습하려면 그 커밋의 컬렉션을 가져옵니다.
+
+## 검증 명령
+
+```powershell
+.\gradlew.bat test
+node --test postman/login-post-response.test.cjs
+npx.cmd --yes newman@6.2.1 run postman/new14181.postman_collection.json
+```
+
+Newman 명령은 서버가 기본 포트 8080에서 실행 중일 때 사용합니다. 포트를 바꿨으면 `--env-var baseUrl=http://localhost:변경한포트`를 추가합니다. 자동 저장을 확인하려면 apiKey 변수를 외부에서 미리 주입하지 않습니다.
