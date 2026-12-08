@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "26강: 컬렉션 Bearer 인증을 폴더와 글 작성 요청이 상속합니다. 가입과 로그인은 No Auth로 재정의합니다.",
+    "description": "34강 완료: 컬렉션 인증 상속, 로그인 API Key 자동 저장, Rq 인증 및 작성자 인가를 글·댓글 전체 흐름으로 실습합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
