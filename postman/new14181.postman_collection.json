@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "21강: 로그인 응답의 API Key를 컬렉션 변수에 수동 저장하고 글 작성 요청에 재사용합니다.",
+    "description": "22강: 로그인 성공 시 Post-response 스크립트가 API Key를 컬렉션 변수에 자동 저장합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -71,7 +71,22 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "",
+              "// 로그인 성공 시에만 Postman 컬렉션 변수를 갱신합니다.",
+              "if (pm.response.code !== 200) return;",
+              "",
+              "let body;",
+              "try {",
+              "  body = pm.response.json();",
+              "} catch {",
+              "  return;",
+              "}",
+              "",
+              "const apiKey = body?.data?.apiKey;",
+              "if (typeof apiKey !== 'string' || apiKey.trim() === '') return;",
+              "",
+              "pm.collectionVariables.set('apiKey', apiKey);"
             ]
           }
         }
