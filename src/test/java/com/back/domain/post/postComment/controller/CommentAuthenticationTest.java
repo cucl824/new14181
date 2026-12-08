@@ -51,4 +51,44 @@ class CommentAuthenticationTest {
                 .andExpect(status().isUnauthorized());
         assertEquals(before,posts.findById(1).orElseThrow().getComments().size());
     }
+    @Test
+    void another_member_cannot_modify_a_comment() throws Exception {
+        String before = posts.findById(1).orElseThrow().findCommentById(1).orElseThrow().getContent();
+        String key = members.findByUsername("user2").orElseThrow().getApiKey();
+        mvc.perform(put("/api/v1/posts/1/comments/1").header("Authorization","Bearer "+key)
+                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isForbidden());
+        assertEquals(before,posts.findById(1).orElseThrow().findCommentById(1).orElseThrow().getContent());
+    }
+
+    @Test
+    void another_member_cannot_delete_a_comment() throws Exception {
+        String key = members.findByUsername("user2").orElseThrow().getApiKey();
+        mvc.perform(delete("/api/v1/posts/1/comments/1").header("Authorization","Bearer "+key))
+                .andExpect(status().isForbidden());
+        assertTrue(posts.findById(1).orElseThrow().findCommentById(1).isPresent());
+    }
+
+    @Test
+    void post_owner_cannot_modify_another_members_comment() throws Exception {
+        String key = members.findByUsername("user1").orElseThrow().getApiKey();
+        mvc.perform(put("/api/v1/posts/1/comments/3").header("Authorization","Bearer "+key)
+                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void comment_from_another_post_cannot_be_selected_by_changing_the_path() throws Exception {
+        String key = members.findByUsername("user3").orElseThrow().getApiKey();
+        mvc.perform(put("/api/v1/posts/1/comments/4").header("Authorization","Bearer "+key)
+                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isNotFound());
+        assertTrue(posts.findById(2).orElseThrow().findCommentById(4).isPresent());
+    }
+
+    @Test
+    void comment_deletion_without_authentication_is_rejected() throws Exception {
+        mvc.perform(delete("/api/v1/posts/1/comments/1")).andExpect(status().isBadRequest());
+        assertTrue(posts.findById(1).orElseThrow().findCommentById(1).isPresent());
+    }
 }

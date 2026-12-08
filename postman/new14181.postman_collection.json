@@ -277,6 +277,58 @@
             }
           ],
           "name": "댓글 목록"
+        },
+        {
+          "request": {
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
+            "body": {
+              "raw": "{\"content\":\"작성자가 수정한 댓글입니다.\"}",
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "value": "application/json",
+                "key": "Content-Type"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "name": "댓글 수정"
+        },
+        {
+          "request": {
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
+            "method": "DELETE",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "name": "댓글 삭제"
         }
       ]
     },
