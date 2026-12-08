@@ -13,10 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Transactional
+@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test") @Transactional
 class PostAuthorizationHeaderTest {
     @Autowired MockMvc mvc;
     @Autowired MemberService memberService;
@@ -26,20 +23,26 @@ class PostAuthorizationHeaderTest {
 
     @Test
     void query_key_alone_no_longer_authenticates_post_creation() throws Exception {
-        String apiKey = memberService.findByUsername("user1").orElseThrow().getApiKey();
-        mvc.perform(post("/api/v1/posts").param("apiKey", apiKey)
-                .contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.resultCode").value("400-1"))
-                .andExpect(jsonPath("$.msg").value(org.hamcrest.Matchers.startsWith("Authorization-NotBlank-")));
-    }
-
-    @Test
-    void unknown_header_key_is_unauthorized() throws Exception {
-        mvc.perform(post("/api/v1/posts")
-                .header("Authorization", "Bearer 00000000-0000-0000-0000-000000000000")
+        String apiKey=memberService.findByUsername("user1").orElseThrow().getApiKey();
+        mvc.perform(post("/api/v1/posts").param("apiKey",apiKey)
                 .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.resultCode").value("401-1"));
+                .andExpect(jsonPath("$.resultCode").value("401-1"))
+                .andExpect(jsonPath("$.msg").value("Authorization 헤더가 존재하지 않습니다."));
+    }
+    @Test
+    void unknown_header_key_is_unauthorized() throws Exception {
+        mvc.perform(post("/api/v1/posts").header("Authorization","Bearer 00000000-0000-0000-0000-000000000000")
+                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.resultCode").value("401-3"));
+    }
+    @Test
+    void raw_valid_key_without_bearer_scheme_is_rejected() throws Exception {
+        String key=memberService.findByUsername("user1").orElseThrow().getApiKey();
+        mvc.perform(post("/api/v1/posts").header("Authorization",key)
+                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.resultCode").value("401-2"));
     }
 }

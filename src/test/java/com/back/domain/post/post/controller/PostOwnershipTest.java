@@ -37,7 +37,7 @@ class PostOwnershipTest {
     @Test
     void modification_without_authentication_is_rejected() throws Exception {
         mvc.perform(put("/api/v1/posts/1").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
     @Test
     void another_member_cannot_delete_the_post_or_its_comments() throws Exception {
@@ -51,7 +51,7 @@ class PostOwnershipTest {
 
     @Test
     void deletion_without_authentication_is_rejected() throws Exception {
-        mvc.perform(delete("/api/v1/posts/1")).andExpect(status().isBadRequest());
+        mvc.perform(delete("/api/v1/posts/1")).andExpect(status().isUnauthorized());
         assertTrue(posts.findById(1).isPresent());
     }
 }

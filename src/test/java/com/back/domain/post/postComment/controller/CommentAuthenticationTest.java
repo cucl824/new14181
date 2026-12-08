@@ -38,7 +38,7 @@ class CommentAuthenticationTest {
     void missing_header_does_not_create_a_comment() throws Exception {
         int before = posts.findById(1).orElseThrow().getComments().size();
         mvc.perform(post("/api/v1/posts/1/comments").contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
         assertEquals(before,posts.findById(1).orElseThrow().getComments().size());
     }
 
@@ -88,7 +88,7 @@ class CommentAuthenticationTest {
 
     @Test
     void comment_deletion_without_authentication_is_rejected() throws Exception {
-        mvc.perform(delete("/api/v1/posts/1/comments/1")).andExpect(status().isBadRequest());
+        mvc.perform(delete("/api/v1/posts/1/comments/1")).andExpect(status().isUnauthorized());
         assertTrue(posts.findById(1).orElseThrow().findCommentById(1).isPresent());
     }
 }
