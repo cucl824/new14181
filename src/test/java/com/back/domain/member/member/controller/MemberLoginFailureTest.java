@@ -22,7 +22,7 @@ class MemberLoginFailureTest {
     @Test
     void missing_member_is_401_1() throws Exception {
         mvc.perform(post("/api/v1/members/login").contentType(MediaType.APPLICATION_JSON)
-                .content(""" 
+                .content("""
                     {"username":"missing-user","password":"1234"}
                     """))
                 .andExpect(status().isUnauthorized())

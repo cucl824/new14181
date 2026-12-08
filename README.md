@@ -48,3 +48,7 @@ git diff <이전-커밋> <이번-커밋>
 ## 이 단계의 인증 모델
 
 회원가입할 때 `Member`가 UUID API Key를 생성하고 DB에 저장합니다. 로그인은 기존 API Key를 반환합니다. JWT, 토큰 만료, 비밀번호 해시, Spring Security 도입은 이번 18~24강 범위에 포함하지 않습니다. 실습용 비밀번호와 API Key를 실제 서비스의 자격 증명으로 사용하지 않습니다.
+
+## Postman 실습
+
+`postman/new14181.postman_collection.json`을 Import합니다. baseUrl은 기본적으로 `http://localhost:8080`이며, 포트를 바꾸면 해당 변수도 함께 바꿉니다. 단계별로 달라지는 설정은 21~24강 설명 문서를 따릅니다. 실제 로그인 API Key는 저장소에 올리지 않습니다.
