@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "22강: 로그인 성공 시 Post-response 스크립트가 API Key를 컬렉션 변수에 자동 저장합니다.",
+    "description": "23강: API Key를 URL 쿼리가 아닌 Authorization: Bearer 헤더로 전송합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -158,6 +158,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{apiKey}}"
           }
         ],
         "body": {
@@ -169,23 +173,7 @@
             }
           }
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/posts?apiKey={{apiKey}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "posts"
-          ],
-          "query": [
-            {
-              "key": "apiKey",
-              "value": "{{apiKey}}"
-            }
-          ]
-        }
+        "url": "{{baseUrl}}/api/v1/posts"
       }
     }
   ]
