@@ -39,4 +39,19 @@ class PostOwnershipTest {
         mvc.perform(put("/api/v1/posts/1").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isBadRequest());
     }
+    @Test
+    void another_member_cannot_delete_the_post_or_its_comments() throws Exception {
+        int comments = posts.findById(1).orElseThrow().getComments().size();
+        String key = members.findByUsername("user2").orElseThrow().getApiKey();
+        mvc.perform(delete("/api/v1/posts/1").header("Authorization","Bearer "+key))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.msg").value("글 삭제 권한이 없습니다."));
+        assertEquals(comments, posts.findById(1).orElseThrow().getComments().size());
+    }
+
+    @Test
+    void deletion_without_authentication_is_rejected() throws Exception {
+        mvc.perform(delete("/api/v1/posts/1")).andExpect(status().isBadRequest());
+        assertTrue(posts.findById(1).isPresent());
+    }
 }

@@ -213,6 +213,31 @@
           }
         }
       ]
+    },
+    {
+      "name": "정리",
+      "description": "방금 만든 실습 데이터만 마지막에 삭제합니다.",
+      "item": [
+        {
+          "name": "글 삭제",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}",
+            "method": "DELETE"
+          }
+        }
+      ]
     }
   ],
   "auth": {
