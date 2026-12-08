@@ -29,7 +29,9 @@ class PostAuthorizationHeaderTest {
         String apiKey = memberService.findByUsername("user1").orElseThrow().getApiKey();
         mvc.perform(post("/api/v1/posts").param("apiKey", apiKey)
                 .contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.resultCode").value("400-1"))
+                .andExpect(jsonPath("$.msg").value(org.hamcrest.Matchers.startsWith("Authorization-NotBlank-")));
     }
 
     @Test
