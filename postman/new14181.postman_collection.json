@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "24강 완료: 로그인 성공 시 API Key를 자동 저장하고 Postman의 Bearer Token 인증 설정으로 글 작성 요청에 전달합니다.",
+    "description": "26강: 컬렉션 Bearer 인증을 폴더와 글 작성 요청이 상속합니다. 가입과 로그인은 No Auth로 재정의합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -115,69 +115,75 @@
       }
     },
     {
-      "name": "글 목록 조회",
-      "event": [
+      "name": "글 API",
+      "description": "폴더는 컬렉션 인증을, 글 작성 요청은 폴더 인증을 상속합니다.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "auth": {
-          "type": "noauth"
-        },
-        "header": [],
-        "url": "{{baseUrl}}/api/v1/posts"
-      }
-    },
-    {
-      "name": "글 작성",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+          "name": "글 목록 조회",
+          "event": [
             {
-              "key": "token",
-              "value": "{{apiKey}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
-          ]
-        },
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Postman 학습 글\",\n  \"content\": \"컬렉션 변수에 저장한 API Key로 작성합니다.\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/posts"
           }
         },
-        "url": "{{baseUrl}}/api/v1/posts"
-      }
+        {
+          "name": "글 작성",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman 학습 글\",\n  \"content\": \"컬렉션 변수에 저장한 API Key로 작성합니다.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/posts"
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  }
 }
