@@ -125,6 +125,26 @@
       }
     },
     {
+      "request": {
+        "url": "{{baseUrl}}/api/v1/members/me",
+        "header": [],
+        "method": "GET"
+      },
+      "name": "내 정보",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"인증 정보 미노출\", () => { const data = pm.response.json().data; pm.expect(data).not.to.have.property(\"password\"); pm.expect(data).not.to.have.property(\"apiKey\"); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
       "name": "글 API",
       "description": "폴더는 컬렉션 인증을, 글 작성 요청은 폴더 인증을 상속합니다.",
       "item": [
