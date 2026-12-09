@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "34강 완료: 컬렉션 인증 상속, 로그인 API Key 자동 저장, Rq 인증 및 작성자 인가를 글·댓글 전체 흐름으로 실습합니다.",
+    "description": "50강: 로그인 쿠키 저장과 서버 쿠키 인증 지원의 차이를 비교합니다. 쿠키 단독 요청은 이 단계에서 401입니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -122,6 +122,28 @@
           }
         },
         "url": "{{baseUrl}}/api/v1/members/login"
+      }
+    },
+    {
+      "name": "쿠키만으로 내 정보 (50강: 아직 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"쿠키 수신과 인증 해석은 별개: 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/members/me"
       }
     },
     {
