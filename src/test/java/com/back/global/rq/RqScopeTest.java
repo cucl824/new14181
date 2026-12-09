@@ -1,7 +1,7 @@
 package com.back.global.rq;
 
+import com.back.domain.member.member.service.MemberService;
 import org.junit.jupiter.api.Test;
-import org.springframework.aop.scope.ScopedObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
@@ -10,34 +10,41 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
+import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest @ActiveProfiles("test")
 class RqScopeTest {
     @Autowired ApplicationContext context;
-
-    @Test
-    void same_request_reuses_target_and_different_request_gets_a_new_target() {
-        Rq proxy = context.getBean(Rq.class);
-        assertInstanceOf(ScopedObject.class,proxy);
-        Object first = targetWithinOneRequest((ScopedObject)proxy);
-        Object second = targetWithinOneRequest((ScopedObject)proxy);
-        assertNotSame(first,second);
-        assertSame(proxy,context.getBean(Rq.class));
+    @Autowired MemberService members;
+    @Test void singleton_rq_uses_the_current_requests_member() {
+        Rq rq=context.getBean(Rq.class);
+        int first=inRequest(rq,"user1");
+        int second=inRequest(rq,"user2");
+        assertNotEquals(first,second);
+        assertSame(rq,context.getBean(Rq.class));
     }
-
-    private Object targetWithinOneRequest(ScopedObject proxy) {
-        RequestAttributes previous = RequestContextHolder.getRequestAttributes();
-        ServletRequestAttributes current = new ServletRequestAttributes(new MockHttpServletRequest());
+    @Test void concurrent_requests_do_not_share_the_authenticated_member() throws Exception {
+        Rq rq=context.getBean(Rq.class);
+        try(var executor=Executors.newFixedThreadPool(2)) {
+            Future<Integer> first=executor.submit(()->inRequest(rq,"user1"));
+            Future<Integer> second=executor.submit(()->inRequest(rq,"user2"));
+            assertNotEquals(first.get(10,TimeUnit.SECONDS),second.get(10,TimeUnit.SECONDS));
+        }
+    }
+    private int inRequest(Rq rq,String username) {
+        var member=members.findByUsername(username).orElseThrow();
+        var request=new MockHttpServletRequest();
+        request.addHeader("Authorization","Bearer "+member.getApiKey());
+        RequestAttributes previous=RequestContextHolder.getRequestAttributes();
+        var current=new ServletRequestAttributes(request);
         RequestContextHolder.setRequestAttributes(current);
         try {
-            Object target = proxy.getTargetObject();
-            assertSame(target,proxy.getTargetObject());
-            return target;
+            assertEquals(member.getId(),rq.getActor().getId());
+            return rq.getActor().getId();
         } finally {
             current.requestCompleted();
-            if(previous==null) RequestContextHolder.resetRequestAttributes();
+            if(previous==null)RequestContextHolder.resetRequestAttributes();
             else RequestContextHolder.setRequestAttributes(previous);
         }
     }
