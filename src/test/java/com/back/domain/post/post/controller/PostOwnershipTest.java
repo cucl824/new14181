@@ -45,7 +45,7 @@ class PostOwnershipTest {
         String key = members.findByUsername("user2").orElseThrow().getApiKey();
         mvc.perform(delete("/api/v1/posts/1").header("Authorization","Bearer "+key))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.msg").value("글 삭제 권한이 없습니다."));
+                .andExpect(jsonPath("$.msg").value("1번 글 삭제 권한이 없습니다."));
         assertEquals(comments, posts.findById(1).orElseThrow().getComments().size());
     }
 
