@@ -28,7 +28,7 @@ class PostAuthorizationHeaderTest {
                 .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.resultCode").value("401-1"))
-                .andExpect(jsonPath("$.msg").value("Authorization 헤더가 존재하지 않습니다."));
+                .andExpect(jsonPath("$.msg").value("로그인 후 이용해주세요."));
     }
     @Test
     void unknown_header_key_is_unauthorized() throws Exception {
