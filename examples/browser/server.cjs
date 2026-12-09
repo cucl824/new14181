@@ -7,10 +7,17 @@ function createStudyServer() {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+    if (req.method === 'POST' && req.url === '/http-only-cookie') {
+      res.setHeader('Set-Cookie', 'studyHttpOnly=demo-only; Path=/; HttpOnly; SameSite=Lax')
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(JSON.stringify({ ready: true }))
+      return
+    }
     if (req.method === 'GET' && req.url.split('?')[0] === '/cookie-echo') {
       const cookies = req.headers.cookie || ''
       res.setHeader('Content-Type', 'application/json; charset=utf-8')
-      res.end(JSON.stringify({ studyCookieReceived: /(?:^|;\s*)studyCookie=/.test(cookies) }))
+      const names = new Set(cookies.split(';').map(item => item.trim().split('=')[0]))
+      res.end(JSON.stringify({ studyCookieReceived: names.has('studyCookie'), studyHttpOnlyReceived: names.has('studyHttpOnly') }))
       return
     }
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return }

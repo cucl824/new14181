@@ -9,7 +9,7 @@ async function showCookieRequest(label, options) {
     const response = await fetch('/cookie-echo', options)
     if (!response.ok) throw Error(`HTTP ${response.status}`)
     const data = await response.json()
-    result.textContent = `${label}\n서버가 studyCookie를 받음: ${data.studyCookieReceived}`
+    result.textContent = `${label}\n서버가 studyCookie를 받음: ${data.studyCookieReceived}\n서버가 studyHttpOnly를 받음: ${data.studyHttpOnlyReceived}`
   } catch (error) { result.textContent = `요청 실패: ${error.message}` }
 }
 document.querySelector('#send-default').addEventListener('click', () => showCookieRequest('기본 요청', {}))
@@ -26,3 +26,11 @@ document.querySelector('#clear-cookie').addEventListener('click', () => {
   result.textContent = '가상 쿠키를 지웠습니다.'
 })
 renderVisibleCookies()
+document.querySelector('#prepare-http-only').addEventListener('click', async () => {
+  try {
+    const response = await fetch('/http-only-cookie', { method: 'POST' })
+    if (!response.ok) throw Error(`HTTP ${response.status}`)
+    renderVisibleCookies()
+    result.textContent = 'HttpOnly 가상 쿠키를 준비했습니다. JS 표시와 기본 요청 결과를 비교하세요.'
+  } catch (error) { result.textContent = `쿠키 준비 실패: ${error.message}` }
+})
