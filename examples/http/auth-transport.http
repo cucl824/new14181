@@ -1,0 +1,12 @@
+# 로컬 실습용. 로그인에서 받은 키는 IDE 변수에만 넣고 커밋하지 않습니다.
+@baseUrl = http://localhost:8080
+@apiKey = REPLACE_LOCALLY_ONLY
+
+### 47강 현재 구현: 헤더 인증 → 유효한 키면 200
+GET {{baseUrl}}/api/v1/members/me
+Authorization: Bearer {{apiKey}}
+
+### 전달 방식 비교: 47강에서는 401, 51강부터 유효한 쿠키면 200
+# 아래는 HTTP 클라이언트 예제입니다. 브라우저 JS에서 Cookie 헤더를 직접 설정하는 예제가 아닙니다.
+GET {{baseUrl}}/api/v1/members/me
+Cookie: apiKey={{apiKey}}
