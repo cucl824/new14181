@@ -36,4 +36,41 @@ class RqAuthenticationTest {
         assertSame(member,rq.getActor());
         verify(members).findByApiKey("demo-key");
     }
+    @Test void valid_cookie_authenticates_without_header() {
+        Member member=new Member("cookie-user","1234","쿠키 회원");
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
+        when(members.findByApiKey("cookie-key")).thenReturn(Optional.of(member));
+        assertSame(member,rq.getActor());
+    }
+    @Test void blank_header_falls_back_to_cookie() {
+        Member member=new Member("cookie-user","1234","쿠키 회원");
+        request.addHeader("Authorization","   ");
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
+        when(members.findByApiKey("cookie-key")).thenReturn(Optional.of(member));
+        assertSame(member,rq.getActor());
+    }
+    @Test void nonblank_header_wins_over_different_cookie() {
+        Member member=new Member("header-user","1234","헤더 회원");
+        request.addHeader("Authorization","Bearer header-key");
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
+        when(members.findByApiKey("header-key")).thenReturn(Optional.of(member));
+        assertSame(member,rq.getActor());
+        verify(members,never()).findByApiKey("cookie-key");
+    }
+    @Test void malformed_header_does_not_fall_back_to_valid_cookie() {
+        request.addHeader("Authorization","Basic invalid");
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
+        assertError("401-2"); verifyNoInteractions(members);
+    }
+    @Test void unknown_header_key_does_not_fall_back_to_valid_cookie() {
+        request.addHeader("Authorization","Bearer missing-key");
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
+        when(members.findByApiKey("missing-key")).thenReturn(Optional.empty());
+        assertError("401-3"); verify(members,never()).findByApiKey("cookie-key");
+    }
+    @Test void empty_bearer_does_not_fall_back_to_cookie() {
+        request.addHeader("Authorization","Bearer ");
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
+        assertError("401-1"); verifyNoInteractions(members);
+    }
 }

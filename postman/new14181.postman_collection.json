@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "50강: 로그인 쿠키 저장과 서버 쿠키 인증 지원의 차이를 비교합니다. 쿠키 단독 요청은 이 단계에서 401입니다.",
+    "description": "51강: 헤더 또는 쿠키로 내 정보 조회 및 글·댓글 인가를 확인합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -125,14 +125,14 @@
       }
     },
     {
-      "name": "쿠키만으로 내 정보 (50강: 아직 401)",
+      "name": "쿠키만으로 내 정보",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"쿠키 수신과 인증 해석은 별개: 401\", () => pm.response.to.have.status(401));"
+              "pm.test(\"쿠키 인증 HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
