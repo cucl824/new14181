@@ -73,4 +73,26 @@ class RqAuthenticationTest {
         request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
         assertError("401-1"); verifyNoInteractions(members);
     }
+    @Test void empty_cookie_array_is_401_1() {
+        request.setCookies(new jakarta.servlet.http.Cookie[0]);
+        assertError("401-1"); verifyNoInteractions(members);
+    }
+    @Test void unrelated_cookie_is_not_a_credential() {
+        request.setCookies(new jakarta.servlet.http.Cookie("other","not-an-api-key"));
+        assertError("401-1"); verifyNoInteractions(members);
+    }
+    @Test void null_cookie_value_is_401_instead_of_null_pointer() {
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey",null));
+        assertError("401-1"); verifyNoInteractions(members);
+    }
+    @Test void blank_cookie_value_is_401_1() {
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey","   "));
+        assertError("401-1"); verifyNoInteractions(members);
+    }
+    @Test void blank_cookie_is_skipped_before_valid_same_name_cookie() {
+        Member member=new Member("cookie-user","1234","쿠키 회원");
+        request.setCookies(new jakarta.servlet.http.Cookie("apiKey",""),new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
+        when(members.findByApiKey("cookie-key")).thenReturn(Optional.of(member));
+        assertSame(member,rq.getActor());
+    }
 }

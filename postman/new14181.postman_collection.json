@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "51강: 헤더 또는 쿠키로 내 정보 조회 및 글·댓글 인가를 확인합니다.",
+    "description": "52강 완료: Rq 인증 공통화, 헤더 우선·쿠키 인증, 내 정보 및 글·댓글 작성자 인가를 검증합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
