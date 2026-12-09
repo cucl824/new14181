@@ -1,4 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>쿠키 자동 전송 실습</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.7}button{margin:8px;padding:8px}pre{background:#f5f5f5;padding:16px;white-space:pre-wrap}</style></head><body>
 <h1>44강 · 쿠키와 fetch</h1><p>로컬 가상 쿠키 studyCookie만 사용합니다. 먼저 쿠키를 만든 뒤 두 요청을 비교하세요.</p>
 <button id="prepare-cookie">가상 쿠키 준비</button><button id="send-default">기본 fetch 요청</button><button id="send-omit">쿠키 제외 요청</button>
+<button id="clear-cookie">가상 쿠키 지우기</button><p id="visible-cookies" role="status"></p><form action="/cookie-echo" method="get"><button>폼으로 요청</button></form>
 <pre id="result" role="status">아직 요청하지 않았습니다.</pre><a href="storage.html">저장소 실습으로</a><script src="cookies.js"></script></body></html>
