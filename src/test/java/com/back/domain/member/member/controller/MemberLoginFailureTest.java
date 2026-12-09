@@ -26,6 +26,7 @@ class MemberLoginFailureTest {
                     {"username":"missing-user","password":"1234"}
                     """))
                 .andExpect(status().isUnauthorized())
+                .andExpect(header().doesNotExist("Set-Cookie"))
                 .andExpect(jsonPath("$.resultCode").value("401-1"));
     }
 
@@ -36,6 +37,7 @@ class MemberLoginFailureTest {
                     {"username":"user1","password":"wrong"}
                     """))
                 .andExpect(status().isUnauthorized())
+                .andExpect(header().doesNotExist("Set-Cookie"))
                 .andExpect(jsonPath("$.resultCode").value("401-2"));
     }
 

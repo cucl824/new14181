@@ -13,7 +13,7 @@ import static org.mockito.Mockito.*;
 class RqAuthenticationTest {
     private final MemberService members=mock(MemberService.class);
     private final MockHttpServletRequest request=new MockHttpServletRequest();
-    private final Rq rq=new Rq(members,request);
+    private final Rq rq=new Rq(members,request,new org.springframework.mock.web.MockHttpServletResponse());
 
     void assertError(String resultCode) {
         ServiceException error=assertThrows(ServiceException.class,rq::getActor);
