@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>41강 · 변수와 localStorage</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.7}section{border:1px solid #ddd;border-radius:12px;padding:20px;margin:20px 0}button,a{margin-right:12px}output{font-size:24px;font-weight:bold}small{color:#666}</style></head>
+<body><h1>41강 · 변수와 localStorage</h1><p>실제 로그인 키를 저장하지 않는 숫자 실습입니다. 두 값을 늘린 뒤 F5로 새로고침해 보세요.</p>
+<section><h2>일반 JavaScript 변수</h2><p>현재 값: <output id="memory-count">0</output></p><button id="memory-increase">변수 숫자 +1</button></section>
+<section><h2>localStorage</h2><p>저장된 값: <output id="stored-count">0</output></p><button id="stored-increase">저장 숫자 +1</button><button id="reset">실습 숫자 초기화</button></section>
+<p id="message" role="status"></p><a href="storage.html?view=another">다른 문서로 이동해 확인</a><p><small>메모리는 문서가 새로 열리면 초기화됩니다. 저장 값은 같은 origin의 localStorage에 남습니다. React 내부 라우팅처럼 문서를 새로 열지 않는 이동과는 다릅니다.</small></p><script src="storage.js"></script></body></html>
