@@ -7,6 +7,12 @@ function createStudyServer() {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+    if (req.method === 'GET' && req.url.split('?')[0] === '/cookie-echo') {
+      const cookies = req.headers.cookie || ''
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(JSON.stringify({ studyCookieReceived: /(?:^|;\s*)studyCookie=/.test(cookies) }))
+      return
+    }
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return }
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)

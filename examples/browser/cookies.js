@@ -1,0 +1,15 @@
+const result = document.querySelector('#result')
+document.querySelector('#prepare-cookie').addEventListener('click', () => {
+  document.cookie = 'studyCookie=demo-only; Path=/; SameSite=Lax'
+  result.textContent = '가상 쿠키를 준비했습니다.'
+})
+async function showCookieRequest(label, options) {
+  try {
+    const response = await fetch('/cookie-echo', options)
+    if (!response.ok) throw Error(`HTTP ${response.status}`)
+    const data = await response.json()
+    result.textContent = `${label}\n서버가 studyCookie를 받음: ${data.studyCookieReceived}`
+  } catch (error) { result.textContent = `요청 실패: ${error.message}` }
+}
+document.querySelector('#send-default').addEventListener('click', () => showCookieRequest('기본 요청', {}))
+document.querySelector('#send-omit').addEventListener('click', () => showCookieRequest('credentials: omit', { credentials: 'omit' }))
