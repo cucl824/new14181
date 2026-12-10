@@ -15,7 +15,7 @@ class MemberServiceTest {
     @Test
     void duplicate_username_is_rejected_even_without_a_controller() {
         MemberRepository repository = mock(MemberRepository.class);
-        MemberService service = new MemberService(repository);
+        MemberService service = new MemberService(mock(AuthTokenService.class), repository);
         when(repository.findByUsername("user1"))
                 .thenReturn(Optional.of(new Member("user1", "1234", "기존회원")));
 
