@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "52강 완료: Rq 인증 공통화, 헤더 우선·쿠키 인증, 내 정보 및 글·댓글 작성자 인가를 검증합니다.",
+    "description": "55강: 헤더·쿠키 인증, 글·댓글 인가와 쿠키 로그아웃을 실습합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -398,6 +398,51 @@
           }
         }
       ]
+    },
+    {
+      "name": "로그아웃",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"로그아웃 HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"apiKey\", \"\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/members/logout"
+      }
+    },
+    {
+      "name": "로그아웃 뒤 쿠키 내 정보 거부",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"쿠키 삭제 뒤 HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/members/me"
+      }
     }
   ],
   "auth": {

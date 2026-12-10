@@ -55,4 +55,11 @@ class CookieAuthenticationTest {
                 .andExpect(jsonPath("$.resultCode").value("403-1"));
         assertEquals(title,posts.findById(1).orElseThrow().getTitle());
     }
+    @Test void cookie_logout_does_not_revoke_the_database_api_key() throws Exception {
+        String key=members.findByUsername("user1").orElseThrow().getApiKey();
+        mvc.perform(delete("/api/v1/members/logout").cookie(new Cookie("apiKey",key)))
+                .andExpect(status().isOk()).andExpect(cookie().maxAge("apiKey",0));
+        mvc.perform(get("/api/v1/members/me").header("Authorization","Bearer "+key))
+                .andExpect(status().isOk());
+    }
 }
