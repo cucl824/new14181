@@ -25,3 +25,8 @@ logging:
     org.hibernate.orm.jdbc.bind: TRACE
     org.hibernate.orm.jdbc.extract: TRACE
     org.springframework.transaction.interceptor: TRACE
+custom:
+  jwt:
+    secretKey: ${JWT_SECRET_KEY}
+  accessToken:
+    expirationSeconds: ${ACCESS_TOKEN_TTL_SECONDS:1200}

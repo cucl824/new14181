@@ -4,3 +4,6 @@ spring:
     username: sa
     password:
     driver-class-name: org.h2.Driver
+custom:
+  jwt:
+    secretKey: ${JWT_SECRET_KEY:local-learning-only-0123456789abcdefghijklmnopqrstuvwxyz0123456789}
