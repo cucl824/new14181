@@ -24,4 +24,16 @@ class JwtVerificationTest {
         for(String text:new String[]{null,"","not.jwt","a.b.c",Jwts.builder().claims(Map.of("id",1)).compact()})
             assertFalse(Ut.jwt.isValid(SECRET,text));
     }
+    @Test void verified_payload_includes_claims_and_times() {
+        var payload=Ut.jwt.payload(SECRET,token(60));
+        assertNotNull(payload); assertEquals(1,payload.get("id"));
+        assertEquals("sample",payload.get("username"));
+        assertTrue(payload.containsKey("iat")); assertTrue(payload.containsKey("exp"));
+    }
+    @Test void invalid_signature_or_expiration_does_not_expose_payload() {
+        assertNull(Ut.jwt.payload(SECRET,token(-30)));
+        assertNull(Ut.jwt.payload(SECRET,"broken-token"));
+        assertNull(Ut.jwt.payload("different-local-secret-0123456789abcdefghijklmnopqrstuvwxyz0123456789",token(60)));
+    }
+
 }
