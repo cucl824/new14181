@@ -1,10 +1,10 @@
 # new14181
 
-Spring Boot 회원 인증·작성자 인가·요청 스코프 공통화 과정을 **18~52강**까지 단계별로 학습합니다.
+Spring Boot 회원가입·API Key/쿠키/JWT 인증·작성자 인가를 **18~75강**까지 단계별로 학습합니다.
 
 [강의 목차](https://www.slog.gg/p/14181) · [원본 저장소](https://github.com/jhs512/p-14181-2) · [시작 코드: 원본 태그 015](https://github.com/jhs512/p-14181-2/tree/015)
 
-원본 `015`(`3ffaf596c1924044f5b94f58c9bce7e9e608ade0`) 이력을 유지하고 그 뒤에 학습 커밋 `001`~`035`을 쌓았습니다. 커밋 제목의 학습 번호와 원본 강의 태그 번호는 별개입니다. 서버 변경은 해당 강의 원본을 참고하고, 설명·실패 경로 테스트·Postman 실습 파일을 함께 기록합니다.
+원본 `015`(`3ffaf596c1924044f5b94f58c9bce7e9e608ade0`) 이력을 유지하고 그 뒤에 학습 커밋 `001`~`058`을 쌓았습니다. 커밋 제목의 학습 번호와 원본 강의 태그 번호는 별개입니다. 서버 변경은 해당 강의 원본을 참고하고, 설명·실패 경로 테스트·Postman 실습 파일을 함께 기록합니다.
 
 ## 학습 순서
 
@@ -47,8 +47,31 @@ Spring Boot 회원 인증·작성자 인가·요청 스코프 공통화 과정�
 | 033 | 50강 | 쿠키가 다음 요청에 동행하는 것 확인 | [설명](docs/lessons/033-lesson-50.md) |
 | 034 | 51강 | Authorization 또는 apiKey 쿠키로 인증 | [설명](docs/lessons/034-lesson-51.md) |
 | 035 | 52강 | 인증 흐름과 HTTP 값 읽기를 분리 | [설명](docs/lessons/035-lesson-52.md) |
+| 036 | 53강 | 샘플 회원의 API Key를 이름으로 고정 | [설명](docs/lessons/036-lesson-53.md) |
+| 037 | 54강 | 샘플 키 고정을 운영 환경에서 제외 | [설명](docs/lessons/037-lesson-54.md) |
+| 038 | 55강 | HttpOnly 쿠키 로그아웃 구현 | [설명](docs/lessons/038-lesson-55.md) |
+| 039 | 56강 | Swagger에서 쿠키 로그인·로그아웃 실습 | [설명](docs/lessons/039-lesson-56.md) |
+| 040 | 57강 | OpenAPI에 Bearer 입력 연결 | [설명](docs/lessons/040-lesson-57.md) |
+| 041 | 58강 | 글 작성의 인증 흐름을 끝까지 따라가기 | [설명](docs/lessons/041-lesson-58.md) |
+| 042 | 59강 | 쿠키 생성과 삭제의 공통 정책 | [설명](docs/lessons/042-lesson-59.md) |
+| 043 | 60강 | API Key와 Access Token의 역할 분리 계획 | [설명](docs/lessons/043-lesson-60.md) |
+| 044 | 61강 | 현재 인증에서 DB 조회가 발생하는 지점 | [설명](docs/lessons/044-lesson-61.md) |
+| 045 | 62강 | API Key 조회와 JWT 검증의 선택 기준 | [설명](docs/lessons/045-lesson-62.md) |
+| 046 | 63강 | 데이터와 서명으로 위조를 판별 | [설명](docs/lessons/046-lesson-63.md) |
+| 047 | 64강 | JJWT와 AuthTokenService 뼈대 | [설명](docs/lessons/047-lesson-64.md) |
+| 048 | 65강 | JJWT로 서명 JWT 생성 | [설명](docs/lessons/048-lesson-65.md) |
+| 049 | 66강 | JWT 생성 중복을 Ut.jwt.toString으로 추출 | [설명](docs/lessons/049-lesson-66.md) |
+| 050 | 67강 | Access Token에는 어떤 회원 정보를 담나 | [설명](docs/lessons/050-lesson-67.md) |
+| 051 | 68강 | 회원 정보로 Access Token 생성 | [설명](docs/lessons/051-lesson-68.md) |
+| 052 | 69강 | JWT를 검증한 뒤 payload 추출 | [설명](docs/lessons/052-lesson-69.md) |
+| 053 | 70강 | JWT 검증을 Ut.jwt.isValid로 공통화 | [설명](docs/lessons/053-lesson-70.md) |
+| 054 | 71강 | 검증된 JWT payload를 Map으로 반환 | [설명](docs/lessons/054-lesson-71.md) |
+| 055 | 72강 | JWT를 회원 payload로 해석하는 서비스 | [설명](docs/lessons/055-lesson-72.md) |
+| 056 | 73강 | JWT 키와 만료 기간을 설정으로 이동 | [설명](docs/lessons/056-lesson-73.md) |
+| 057 | 74강 | 로그인 성공 시 Access Token도 발급 | [설명](docs/lessons/057-lesson-74.md) |
+| 058 | 75강 | Access Token 우선 인증과 API Key fallback | [설명](docs/lessons/058-lesson-75.md) |
 
-코드 변경이 없는 개념 강의는 설명·브라우저 실습·요청 예제로 기록했습니다. 최신 파일은 52강 완료 상태입니다. 과거 문서는 당시 구현을 설명하므로 해당 학습 커밋의 파일과 함께 읽습니다.
+코드 변경이 없는 개념 강의는 설명·브라우저 실습·요청 예제로 기록했습니다. 최신 파일은 75강 완료 상태입니다. 과거 문서는 당시 구현을 설명하므로 해당 학습 커밋의 파일과 함께 읽습니다.
 
 ```powershell
 git log --oneline
@@ -75,71 +98,89 @@ JDK 25와 저장소에 포함된 Gradle Wrapper를 사용합니다.
 
 ## 최신 인증·인가 흐름
 
-회원가입 때 UUID API Key를 생성해 DB에 저장합니다. 로그인 성공 시 기존 키를 JSON과 apiKey 쿠키로 반환합니다. JWT나 서버 세션 로그인 방식은 아닙니다.
+회원가입 때 UUID API Key를 DB에 저장합니다. 로그인 성공 시 기존 API Key와 서명 JWT accessToken을 JSON 및 HttpOnly 쿠키로 반환합니다. 토큰 서명 키는 클라이언트에 보내지 않습니다.
 
 ```mermaid
 sequenceDiagram
-    participant P as 클라이언트
-    participant C as Controller
-    participant R as 싱글턴 Rq
-    participant S as Service / DB
-    P->>C: 로그인 (username, password)
-    C->>S: 회원 조회·비밀번호 확인
-    C-->>P: JSON apiKey + Set-Cookie (Path=/, HttpOnly)
-    P->>C: Bearer 헤더 또는 apiKey 쿠키
-    C->>R: getActor()
-    Note over R: 비어 있지 않은 Authorization 우선
-    R->>S: 선택한 API Key로 회원 조회
-    R-->>C: 인증한 회원
-    C->>C: 엔티티의 작성자 권한 검사 호출
-    C->>S: 허용 시 저장·수정·삭제
-    C-->>P: 처리 결과
+    participant C as 클라이언트
+    participant A as 회원 API
+    participant M as MemberService
+    participant T as AuthTokenService / Ut.jwt
+    participant R as Rq
+    participant D as DB
+    C->>A: 아이디·비밀번호 로그인
+    A->>M: 회원 조회·확인
+    M->>T: id·username으로 JWT 생성
+    T-->>A: accessToken
+    A-->>C: apiKey + accessToken (JSON·쿠키)
+    C->>R: 인증 API 요청 + 헤더 또는 쿠키
+    R->>T: accessToken 있으면 서명·만료·claims 검증
+    R->>D: 유효 JWT의 id로 회원 조회
+    Note over R,D: JWT 사용 불가 시 API Key로 조회
+    R-->>C: 인증 회원 기준으로 API 실행·작성자 인가
 ```
 
-| 책임 | 담당 | 내용 |
-|---|---|---|
-| HTTP 입력 | Rq.getHeader / getCookieValue | null·공백을 기본값으로 처리 |
-| 인증 | Rq.getActor | 헤더 우선, 없거나 공백이면 쿠키 키로 DB 회원 확인 |
-| 인가 | Post / PostComment | 작성자만 수정·삭제 허용 |
-| 업무 처리 | 서비스·엔티티 | 중복 가입 방지와 데이터 처리 |
-| HTTP 응답 | Rq.setCookie | 쿠키 작성, Path=/·HttpOnly |
-| 요청 분리 | Spring의 현재 요청·응답 접근 객체 | Rq는 싱글턴이며 사용자별 상태를 필드에 보관하지 않음 |
+| 책임 | 담당 |
+|---|---|
+| HTTP 헤더·쿠키 읽기, 인증 순서 | Rq |
+| 외부에 제공하는 회원·토큰 기능 | MemberService |
+| 회원 토큰 생성·claims 해석 | AuthTokenService (메서드는 같은 패키지에서 사용) |
+| JJWT 생성·서명/만료 검증·claims 추출 | Ut.jwt |
+| 글·댓글 수정/삭제 권한 | Post / PostComment |
+| 쿠키 발급·삭제 | Rq.setCookie / deleteCookie |
 
-잘못된 Authorization이 있으면 유효한 쿠키가 있어도 인증에 실패합니다. 헤더와 쿠키가 서로 다른 회원이면 헤더 회원을 선택합니다. 쿠키는 브라우저에 저장되지만 회원의 API Key는 DB에서 확인합니다. 쿠키의 세션 수명과 API Key 자체의 만료는 다른 개념입니다.
+Rq는 싱글턴이지만 사용자 상태를 필드에 보관하지 않습니다. Spring의 현재 요청·응답 접근 객체로 각 요청을 읽습니다. Spring Security 필터나 서버 세션 저장소를 도입한 구조는 아닙니다.
 
-Rq는 Spring Security 필터나 토큰 저장소가 아닙니다. 컨트롤러가 getActor를 호출하는 경로에서 인증합니다. 회원 조회 결과를 자동으로 캐시하지 않습니다. HttpOnly여도 현재 로그인 JSON에는 키가 포함됩니다. 비밀번호 해시·JWT·키 만료·로그아웃 무효화·운영용 CSRF/Cookie 정책은 이 학습 범위에서 구현하지 않았습니다.
+## 인증 정보 전달 규칙
 
-## 현재 API와 오류
+| 방법 | 형식 |
+|---|---|
+| API Key만 헤더로 | Authorization: Bearer apiKey |
+| JWT도 헤더로 | Authorization: Bearer apiKey accessToken |
+| 쿠키 | apiKey와 선택적인 accessToken |
+
+75강의 헤더는 강의 전용 복합 형식입니다. 일반적인 OAuth의 JWT 단독 Bearer 형식과 다릅니다. Postman 컬렉션은 Bearer 값으로 `{{apiKey}} {{accessToken}}`을 사용합니다. Swagger Authorize에도 같은 순서로 값을 넣습니다.
+
+비어 있지 않은 Authorization이 있으면 쿠키보다 우선합니다. 잘못된 헤더를 유효한 쿠키로 우회하지 않습니다. 인증 API에서 apiKey 값은 필수이고 accessToken은 선택입니다. 유효한 JWT가 있으면 JWT 회원을 우선하며, 이때 apiKey는 값의 존재만 확인하고 DB 키 검증은 생략합니다. JWT가 없거나 무효·만료됐거나 해당 회원을 찾지 못하면 API Key 조회로 넘어갑니다.
+
+**75강에도 유효 JWT의 회원을 findById로 조회하는 임시 코드가 남습니다.** DB 조회 없는 인증이나 자동 토큰 재발급을 구현한 단계가 아닙니다. JWT가 만료돼도 API Key가 유효하면 fallback 인증이 가능하며 accessToken을 자동 재발급하지는 않습니다.
+
+## 설정과 쿠키
+
+| 항목 | 현재 상태 |
+|---|---|
+| JWT_SECRET_KEY | 운영 환경변수. 공통 YAML에 실제 키를 저장하지 않음 |
+| ACCESS_TOKEN_TTL_SECONDS | 기본 1200초(20분), 발급 시 고정 만료 |
+| dev/test 키 | 환경변수가 없으면 공개된 학습용 기본값 |
+| 샘플 API Key | 비운영 초기 샘플 5명만 username과 같음 |
+| 일반 회원 API Key | UUID |
+| 두 인증 쿠키 | Path=/, HttpOnly, 세션 쿠키 |
+| 로그아웃 | 두 쿠키를 Max-Age=0으로 삭제. DB 키·기존 JWT 자체는 폐기하지 않음 |
+
+HttpOnly여도 로그인 JSON에는 두 인증 값이 포함됩니다. JWT payload에는 id·username·iat·exp만 담고 비밀번호·API Key는 넣지 않습니다. 세션 쿠키와 JWT 만료 시각은 다른 개념입니다. 활동할 때마다 JWT 유효 시간이 연장되지 않습니다.
+
+## API와 오류
 
 | API | 접근 기준 |
 |---|---|
 | POST /api/v1/members | 공개 회원가입 |
-| POST /api/v1/members/login | 아이디·비밀번호 확인, JSON·쿠키 반환 |
-| GET /api/v1/members/me | 인증한 자신의 공개 정보, password·apiKey 제외 |
-| GET /api/v1/posts, GET /api/v1/posts/{id} | 공개 조회 |
+| POST /api/v1/members/login | 아이디·비밀번호 확인, 두 인증 값 발급 |
+| DELETE /api/v1/members/logout | 쿠키 삭제 응답 |
+| GET /api/v1/members/me | 인증 회원 자신의 정보, password·apiKey 제외 |
+| GET /api/v1/posts[/{id}] | 공개 조회 |
 | POST /api/v1/posts | 인증 회원 |
-| PUT /api/v1/posts/{id}, DELETE /api/v1/posts/{id} | 해당 글 작성자 |
-| GET /api/v1/posts/{postId}/comments[/{id}] | 댓글 목록/상세 공개 조회 |
+| PUT/DELETE /api/v1/posts/{id} | 해당 글 작성자 |
+| GET /api/v1/posts/{postId}/comments[/{id}] | 공개 댓글 조회 |
 | POST /api/v1/posts/{postId}/comments | 인증 회원 |
 | PUT/DELETE /api/v1/posts/{postId}/comments/{id} | 해당 댓글 작성자 |
 
-`[/{id}]`는 목록과 상세 두 경로의 축약 표기입니다.
-
-| 결과 | HTTP / resultCode |
-|---|---|
-| 선택한 인증 키 없음 | 401 / 401-1 |
-| Authorization의 Bearer 형식 오류 | 401 / 401-2 |
-| DB에 없는 API Key | 401 / 401-3 |
-| 작성자가 아닌 회원의 수정 / 삭제 | 403 / 403-1 또는 403-2 |
-| 본문 형식·필드 검증 오류 | 400 / 400-1 |
-
-25강의 필수 헤더 누락은 MVC가 400으로 처리했지만, 33강 이후에는 Rq가 인증 누락을 401로 처리합니다. 로그인 실패 코드는 별도이며 20강 문서를 참고합니다.
+`[/{id}]`는 목록·상세 두 경로의 축약 표기입니다. 키 없음은 401-1, Bearer 형식 오류는 401-2, 최종 API Key 조회 실패는 401-3입니다. 타인 글·댓글 수정/삭제는 403-1/403-2이며 입력 검증은 400-1입니다. 로그인 오류 코드는 별도입니다.
 
 ## 실습과 검증
 
-Postman에서 `postman/new14181.postman_collection.json`을 Import합니다. 로그인 키는 컬렉션 변수에 자동 저장되고, 쿠키는 Postman 쿠키 저장소에 보관됩니다. 공개·쿠키 단독 요청의 No Auth는 Authorization을 생략하는 설정이며 쿠키 저장소를 비활성화하지 않습니다.
+Postman에서 `postman/new14181.postman_collection.json`을 Import합니다. 로그인 성공 후 두 값을 함께 갱신하고 로그아웃 성공 후 둘 다 비웁니다. 공유 변수의 초기값은 비워 둡니다. No Auth는 Authorization을 생략하는 설정이며 쿠키 저장소를 끄는 설정은 아닙니다.
 
-회원가입 → 로그인 → 쿠키·헤더 내 정보 조회 → 글 생성/수정 → 댓글 생성/조회/수정/삭제 → 글 삭제 순서입니다. 이번 실행에서 생성한 글·댓글 ID를 사용합니다. 실제 키와 실행 보고서는 커밋하지 않습니다.
+회원가입 → 로그인 → 쿠키·헤더 내 정보 → 이번 실행의 글·댓글 생성/수정/삭제 → 로그아웃 → 쿠키 인증 401을 확인합니다. 회원을 바꾸려면 `--env-var username=user2`를 사용합니다.
 
 ```powershell
 node --test postman/login-post-response.test.cjs
@@ -147,10 +188,12 @@ npx.cmd --yes newman@6.2.1 run postman/new14181.postman_collection.json
 node examples/browser/server.cjs
 ```
 
-브라우저 실습은 `http://127.0.0.1:18181/storage.html` 및 `/cookies.html`에서 사용합니다. 가상 값으로 저장소·쿠키·HttpOnly를 비교하며 실제 회원 키를 넣지 않습니다. XSS 예제는 `examples/security`, 두 인증 전달 방식의 HTTP 예제는 `examples/http`에 있습니다.
+다른 서버 포트는 `--env-var baseUrl=http://localhost:변경한포트`를 추가합니다. 브라우저 저장소·쿠키 실습은 `http://127.0.0.1:18181/storage.html`과 `/cookies.html`입니다. `examples/security`는 가상 XSS·서명 원리 예제이며 실제 키를 넣지 않습니다. `examples/http`에는 단계별 요청 예제가 있습니다.
 
-Newman 기본 서버는 8080입니다. 다른 포트는 `--env-var baseUrl=http://localhost:변경한포트`, 다른 회원은 `--env-var username=user2`를 사용합니다. 최종 검증: Java 테스트 73개, Node 테스트 16개, 두 회원 각각 실제 HTTP 12요청·13검증 통과. 쿠키·헤더 우선순위, 실패 후 원문 보존, 요청 간 분리와 빈 쿠키 경계를 포함합니다.
+최종 검증: Java 테스트 116개, Node 테스트 20개, user1·user2 각각 실제 HTTP 14요청·15검증 통과. JWT 변조·만료·claims 타입, 헤더/쿠키 우선순위, API Key fallback, 인가 거부 후 원문 보존을 포함합니다. 실행 보고서·로컬 DB·실제 인증 값은 커밋하지 않습니다.
 
-## 원본과 학습 기록
+## 원본과 학습 범위
 
-최신 서버 기준은 [원본 052-3](https://github.com/jhs512/p-14181-2/tree/052-3)입니다. BaseEntity의 실제 엔티티 타입과 저장된 ID 비교 보완을 유지했습니다. 설명 문서·브라우저 예제·실패 경로 테스트·Postman 실습 파일을 추가했으며 원본 참고 링크와 각 단계의 차이는 강의별 문서에 기록했습니다. 53강 이후 코드는 적용하지 않았습니다.
+최신 기준은 [원본 075](https://github.com/jhs512/p-14181-2/tree/075)입니다. BaseEntity의 실제 타입·저장된 ID 비교, 운영 샘플 키 조건·isTest 수정, UTF-8 키 처리, claims·빈 Bearer 입력 방어, 환경변수 키 분리를 보완했습니다. 강의별 문서에 차이와 검증 결과를 기록했습니다.
+
+이 저장소는 단계별 학습용입니다. 비밀번호 해시, 운영용 CSRF·쿠키 정책, 토큰 폐기·회전·자동 재발급은 이 범위에서 완성하지 않았습니다. 76강 이후 코드는 적용하지 않았습니다.

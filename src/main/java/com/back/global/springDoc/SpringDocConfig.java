@@ -19,7 +19,7 @@ import org.springframework.context.annotation.Configuration;
 @SecurityScheme(
         name = "bearerAuth",
         type = SecuritySchemeType.HTTP,
-        bearerFormat = "API Key",
+        bearerFormat = "apiKey [accessToken]",
         scheme = "bearer"
 )
 public class SpringDocConfig {

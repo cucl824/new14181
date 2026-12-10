@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "74강: 로그인 시 API Key·Access Token을 받아 보관하고 쿠키 인증과 로그아웃을 확인합니다.",
+    "description": "75강 완료: API Key 필수·JWT 우선 인증, 쿠키·헤더 전달과 글·댓글 인가 및 로그아웃을 검증합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -452,7 +452,7 @@
     "bearer": [
       {
         "key": "token",
-        "value": "{{apiKey}}",
+        "value": "{{apiKey}} {{accessToken}}",
         "type": "string"
       }
     ]
