@@ -1,0 +1,14 @@
+# 61강: 로컬 서버의 Hibernate 로그와 함께 비교합니다.
+@baseUrl = http://localhost:8080
+
+### 공개 조회: 인증 회원을 찾는 getActor를 거치지 않음
+GET {{baseUrl}}/api/v1/posts
+
+### 인증 조회: 현재는 api_key 조건으로 회원을 조회
+# user1은 비운영 모드 샘플 키입니다.
+GET {{baseUrl}}/api/v1/members/me
+Authorization: Bearer user1
+
+### 다른 요청도 각 요청의 인증 정보를 독립적으로 조회
+GET {{baseUrl}}/api/v1/members/me
+Authorization: Bearer user2
