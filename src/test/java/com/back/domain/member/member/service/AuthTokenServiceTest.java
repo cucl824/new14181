@@ -103,12 +103,22 @@ public class AuthTokenServiceTest {
     }
 
     @Test
-    @DisplayName("authTokenService.genAccessToken(member);")
+    @DisplayName("authTokenService.genAccessToken(member); authTokenService.payload(accessToken);")
     void t4() {
         Member memberUser1 = memberService.findByUsername("user1").get();
 
         String accessToken = authTokenService.genAccessToken(memberUser1);
 
         assertThat(accessToken).isNotBlank();
+
+        Map<String, Object> parsedPayload = authTokenService.payload(accessToken);
+
+        assertThat(parsedPayload)
+                .containsAllEntriesOf(
+                        Map.of(
+                                "id", memberUser1.getId(),
+                                "username", memberUser1.getUsername()
+                        )
+                );
     }
 }
