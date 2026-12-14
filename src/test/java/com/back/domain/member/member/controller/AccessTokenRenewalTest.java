@@ -37,4 +37,16 @@ class AccessTokenRenewalTest {
                 .andExpect(status().isOk()).andReturn().getResponse();
         assertNull(response.getHeader("Authorization"));
     }
+    @Test void expired_token_is_renewed_without_waiting() throws Exception {
+        var member=members.findByUsername("user1").orElseThrow();
+        String expired=com.back.standard.util.Ut.jwt.toString(secret,-30,java.util.Map.of("id",member.getId(),"username",member.getUsername(),"name",member.getName()));
+        assertRenewed(expired);
+    }
+    @Test void expired_token_and_invalid_api_key_do_not_issue_a_token() throws Exception {
+        String expired=com.back.standard.util.Ut.jwt.toString(secret,-30,java.util.Map.of("id",3,"username","user1","name","유저1"));
+        var response=mvc.perform(get("/api/v1/members/me").header("Authorization","Bearer missing-key "+expired))
+                .andExpect(status().isUnauthorized()).andReturn().getResponse();
+        assertNull(response.getHeader("Authorization")); assertNull(response.getCookie("accessToken"));
+    }
+
 }
