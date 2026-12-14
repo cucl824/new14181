@@ -17,11 +17,10 @@ class RqAccessTokenTest {
     private final MockHttpServletRequest request=new MockHttpServletRequest();
     private final Rq rq=new Rq(members,request,new MockHttpServletResponse());
     private final Member actor=new Member("sample","1234","회원");
-    @Test void valid_access_token_uses_member_id_before_api_key_lookup() {
+    @Test void valid_access_token_creates_snapshot_without_member_query() {
         request.addHeader("Authorization","Bearer long-key signed-token");
         when(members.payload("signed-token")).thenReturn(Map.of("id",3,"username","sample"));
-        when(members.findById(3)).thenReturn(Optional.of(actor));
-        assertSame(actor,rq.getActor()); verify(members).findById(3); verify(members,never()).findByApiKey(anyString());
+        var snapshot=rq.getActor(); assertEquals(3,snapshot.getId()); assertEquals("sample",snapshot.getUsername()); assertNull(snapshot.getApiKey()); verify(members,never()).findById(anyInt()); verify(members,never()).findByApiKey(anyString());
     }
     @Test void broken_access_token_falls_back_to_api_key() {
         request.addHeader("Authorization","Bearer long-key broken-token");
@@ -29,12 +28,10 @@ class RqAccessTokenTest {
         when(members.findByApiKey("long-key")).thenReturn(Optional.of(actor));
         assertSame(actor,rq.getActor()); verify(members).findByApiKey("long-key");
     }
-    @Test void missing_member_in_jwt_falls_back_to_api_key() {
+    @Test void valid_jwt_snapshot_does_not_check_current_database_membership() {
         request.addHeader("Authorization","Bearer long-key signed-token");
         when(members.payload("signed-token")).thenReturn(Map.of("id",99,"username","removed"));
-        when(members.findById(99)).thenReturn(Optional.empty());
-        when(members.findByApiKey("long-key")).thenReturn(Optional.of(actor));
-        assertSame(actor,rq.getActor());
+        assertEquals(99,rq.getActor().getId()); verify(members,never()).findById(anyInt()); verify(members,never()).findByApiKey(anyString());
     }
     @Test void access_cookie_without_api_key_is_rejected_before_validation() {
         request.setCookies(new Cookie("accessToken","signed-token"));
@@ -45,7 +42,6 @@ class RqAccessTokenTest {
         request.addHeader("Authorization","Bearer header-key header-token");
         request.setCookies(new Cookie("apiKey","cookie-key"),new Cookie("accessToken","cookie-token"));
         when(members.payload("header-token")).thenReturn(Map.of("id",3,"username","sample"));
-        when(members.findById(3)).thenReturn(Optional.of(actor));
-        assertSame(actor,rq.getActor()); verify(members,never()).payload("cookie-token");
+        assertEquals(3,rq.getActor().getId()); verify(members,never()).payload("cookie-token");
     }
 }
