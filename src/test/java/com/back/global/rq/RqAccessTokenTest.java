@@ -19,7 +19,7 @@ class RqAccessTokenTest {
     private final Member actor=new Member("sample","1234","회원");
     @Test void valid_access_token_creates_snapshot_without_member_query() {
         request.addHeader("Authorization","Bearer long-key signed-token");
-        when(members.payload("signed-token")).thenReturn(Map.of("id",3,"username","sample"));
+        when(members.payload("signed-token")).thenReturn(Map.of("id",3,"username","sample","name","회원"));
         var snapshot=rq.getActor(); assertEquals(3,snapshot.getId()); assertEquals("sample",snapshot.getUsername()); assertNull(snapshot.getApiKey()); verify(members,never()).findById(anyInt()); verify(members,never()).findByApiKey(anyString());
     }
     @Test void broken_access_token_falls_back_to_api_key() {
@@ -30,7 +30,7 @@ class RqAccessTokenTest {
     }
     @Test void valid_jwt_snapshot_does_not_check_current_database_membership() {
         request.addHeader("Authorization","Bearer long-key signed-token");
-        when(members.payload("signed-token")).thenReturn(Map.of("id",99,"username","removed"));
+        when(members.payload("signed-token")).thenReturn(Map.of("id",99,"username","removed","name","제거된 회원"));
         assertEquals(99,rq.getActor().getId()); verify(members,never()).findById(anyInt()); verify(members,never()).findByApiKey(anyString());
     }
     @Test void access_cookie_without_api_key_is_rejected_before_validation() {
@@ -41,7 +41,7 @@ class RqAccessTokenTest {
     @Test void header_tokens_take_precedence_over_cookie_tokens() {
         request.addHeader("Authorization","Bearer header-key header-token");
         request.setCookies(new Cookie("apiKey","cookie-key"),new Cookie("accessToken","cookie-token"));
-        when(members.payload("header-token")).thenReturn(Map.of("id",3,"username","sample"));
+        when(members.payload("header-token")).thenReturn(Map.of("id",3,"username","sample","name","회원"));
         assertEquals(3,rq.getActor().getId()); verify(members,never()).payload("cookie-token");
     }
 }

@@ -23,6 +23,7 @@ class AuthTokenGenerationContractTest {
         var claims=Jwts.parser().verifyWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)))
                 .build().parseSignedClaims(tokens.genAccessToken(member)).getPayload();
         assertEquals(42,((Number)claims.get("id")).intValue()); assertEquals("claim-user",claims.get("username"));
+        assertEquals("테스트 회원",claims.get("name"));
         assertFalse(claims.containsKey("password")); assertFalse(claims.containsKey("apiKey"));
         assertEquals(1000L*seconds,claims.getExpiration().getTime()-claims.getIssuedAt().getTime());
     }
