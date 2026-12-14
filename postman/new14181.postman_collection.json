@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "91강: 내 정보는 username을 포함한 DTO 직접 응답이며 비밀 값은 제외합니다.",
+    "description": "94강: 회원·글·댓글·토큰 재발급 및 관리자 조회·통계를 검증합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -39,6 +39,11 @@
       "key": "accessToken",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -68,7 +73,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"study{{$timestamp}}\",\n  \"password\": \"1234\",\n  \"nickname\": \"학습회원\"\n}",
+          "raw": "{\n  \"username\": \"study{{$timestamp}}{{$randomInt}}\",\n  \"password\": \"1234\",\n  \"nickname\": \"학습회원\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -401,6 +406,25 @@
       ]
     },
     {
+      "name": "일반 회원 관리자 조회 거부",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"일반 회원 관리자 조회 거부\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/adm/members"
+      }
+    },
+    {
       "name": "로그아웃",
       "event": [
         {
@@ -444,6 +468,151 @@
         },
         "header": [],
         "url": "{{baseUrl}}/api/v1/members/me"
+      }
+    },
+    {
+      "name": "관리자 로그인",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"관리자 로그인\", () => pm.response.to.have.status(200));",
+              "// 로그인 성공의 두 인증 값이 모두 유효할 때 함께 갱신합니다.",
+              "if (pm.response.code !== 200) return;",
+              "let body;",
+              "try { body = pm.response.json(); } catch { return; }",
+              "const apiKey = body?.data?.apiKey;",
+              "const accessToken = body?.data?.accessToken;",
+              "if (typeof apiKey !== 'string' || apiKey.trim() === '') return;",
+              "if (typeof accessToken !== 'string' || accessToken.trim() === '') return;",
+              "pm.collectionVariables.set('apiKey', apiKey);",
+              "pm.collectionVariables.set('accessToken', accessToken);",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"adminId\", pm.response.json().data.item.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"admin\",\"password\":\"1234\"}"
+        },
+        "url": "{{baseUrl}}/api/v1/members/login"
+      }
+    },
+    {
+      "name": "관리자 회원 목록",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"관리자 회원 목록\", () => pm.response.to.have.status(200));",
+              "pm.test(\"회원 DTO는 인증 비밀을 제외\", () => { const items = pm.response.json(); pm.expect(items).to.be.an(\"array\"); for (const item of items) { pm.expect(item).not.to.have.property(\"password\"); pm.expect(item).not.to.have.property(\"apiKey\"); } });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/adm/members"
+      }
+    },
+    {
+      "name": "관리자 회원 상세",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"관리자 회원 상세\", () => pm.response.to.have.status(200));",
+              "pm.test(\"회원 상세 username\", () => pm.expect(pm.response.json().username).to.eql(\"admin\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/adm/members/{{adminId}}"
+      }
+    },
+    {
+      "name": "없는 회원 상세",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"없는 회원 상세\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/adm/members/999999"
+      }
+    },
+    {
+      "name": "관리자 게시물 통계",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"관리자 게시물 통계\", () => pm.response.to.have.status(200));",
+              "pm.test(\"전체 글 수는 숫자\", () => pm.expect(pm.response.json().all).to.be.a(\"number\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/adm/posts/count"
+      }
+    },
+    {
+      "name": "관리자 로그아웃",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"로그아웃 HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"apiKey\", \"\");",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"accessToken\", \"\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/members/logout"
       }
     }
   ],
