@@ -10,7 +10,7 @@ spring:
     hikari:
       auto-commit: false
   jpa:
-    show-sql: true
+    show-sql: false
     hibernate:
       ddl-auto: update
     properties:
@@ -22,10 +22,9 @@ springdoc:
   default-produces-media-type: application/json;charset=UTF-8
 logging:
   level:
-    com.back: DEBUG
-    org.hibernate.orm.jdbc.bind: TRACE
-    org.hibernate.orm.jdbc.extract: TRACE
-    org.springframework.transaction.interceptor: TRACE
+    org.hibernate.orm.jdbc.bind: "OFF"
+    org.hibernate.orm.jdbc.extract: "OFF"
+    org.springframework.transaction.interceptor: INFO
 custom:
   jwt:
     secretKey: ${JWT_SECRET_KEY}

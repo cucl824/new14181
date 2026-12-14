@@ -7,3 +7,7 @@ spring:
 custom:
   jwt:
     secretKey: ${JWT_SECRET_KEY:local-learning-only-0123456789abcdefghijklmnopqrstuvwxyz0123456789}
+logging:
+  level:
+    com.back: DEBUG
+    org.springframework.security.web.DefaultSecurityFilterChain: DEBUG
