@@ -4,6 +4,7 @@ import com.back.domain.member.member.entity.Member;
 import com.back.domain.member.member.service.MemberService;
 import com.back.domain.post.post.entity.Post;
 import com.back.domain.post.post.service.PostService;
+import jakarta.servlet.http.Cookie;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ActiveProfiles("test")
@@ -52,8 +52,7 @@ public class ApiV1PostControllerTest {
                                             "content": "내용"
                                         }
                                         """)
-                )
-                .andDo(print());
+                );
 
         Post post = postService.findLatest().get();
 
@@ -73,6 +72,59 @@ public class ApiV1PostControllerTest {
     }
 
     @Test
+    @DisplayName("글 쓰기, with wrong apiKey, with valid accessToken")
+    void t14() throws Exception {
+        Member actor = memberService.findByUsername("user1").get();
+        String actorAccessToken = memberService.genAccessToken(actor);
+
+        ResultActions resultActions = mvc
+                .perform(
+                        post("/api/v1/posts")
+                                .header("Authorization", "Bearer wrong-api-key " + actorAccessToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "title": "제목",
+                                            "content": "내용"
+                                        }
+                                        """)
+                );
+
+        resultActions
+                .andExpect(handler().handlerType(ApiV1PostController.class))
+                .andExpect(handler().methodName("write"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("글 쓰기, with wrong apiKey cookie, with valid accessToken cookie")
+    void t15() throws Exception {
+        Member actor = memberService.findByUsername("user1").get();
+        String actorAccessToken = memberService.genAccessToken(actor);
+
+        ResultActions resultActions = mvc
+                .perform(
+                        post("/api/v1/posts")
+                                .cookie(
+                                        new Cookie("apiKey", "wrong-api-key"),
+                                        new Cookie("accessToken", actorAccessToken)
+                                )
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "title": "제목",
+                                            "content": "내용"
+                                        }
+                                        """)
+                );
+
+        resultActions
+                .andExpect(handler().handlerType(ApiV1PostController.class))
+                .andExpect(handler().methodName("write"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     @DisplayName("글 작성, without title")
     void t7() throws Exception {
         Member actor = memberService.findByUsername("user1").get();
@@ -89,8 +141,7 @@ public class ApiV1PostControllerTest {
                                             "content": "내용"
                                         }
                                         """)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -120,8 +171,7 @@ public class ApiV1PostControllerTest {
                                             "content": ""
                                         }
                                         """)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -152,8 +202,7 @@ public class ApiV1PostControllerTest {
                                 .header("Authorization", "Bearer " + actorApiKey)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(wrongJsonBody)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -177,8 +226,7 @@ public class ApiV1PostControllerTest {
                                             "content": "내용"
                                         }
                                         """)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -203,8 +251,7 @@ public class ApiV1PostControllerTest {
                                             "content": "내용"
                                         }
                                         """)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -234,8 +281,7 @@ public class ApiV1PostControllerTest {
                                             "content": "내용 new"
                                         }
                                         """)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -264,8 +310,7 @@ public class ApiV1PostControllerTest {
                                             "content": "내용 new"
                                         }
                                         """)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -288,8 +333,7 @@ public class ApiV1PostControllerTest {
                 .perform(
                         delete("/api/v1/posts/" + id)
                                 .header("Authorization", "Bearer " + actorApiKey)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -311,8 +355,7 @@ public class ApiV1PostControllerTest {
                 .perform(
                         delete("/api/v1/posts/" + id)
                                 .header("Authorization", "Bearer " + actorApiKey)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -331,8 +374,7 @@ public class ApiV1PostControllerTest {
         ResultActions resultActions = mvc
                 .perform(
                         get("/api/v1/posts/" + id)
-                )
-                .andDo(print());
+                );
 
         Post post = postService.findById(id).get();
 
@@ -357,8 +399,7 @@ public class ApiV1PostControllerTest {
         ResultActions resultActions = mvc
                 .perform(
                         get("/api/v1/posts/" + id)
-                )
-                .andDo(print());
+                );
 
         resultActions
                 .andExpect(handler().handlerType(ApiV1PostController.class))
@@ -375,8 +416,7 @@ public class ApiV1PostControllerTest {
         ResultActions resultActions = mvc
                 .perform(
                         get("/api/v1/posts")
-                )
-                .andDo(print());
+                );
 
         List<Post> posts = postService.findAll();
 
