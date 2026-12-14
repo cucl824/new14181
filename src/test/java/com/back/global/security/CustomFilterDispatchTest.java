@@ -13,7 +13,7 @@ import static org.mockito.Mockito.*;
 class CustomFilterDispatchTest {
     private final MemberService members=mock(MemberService.class);
     private final Rq rq=mock(Rq.class);
-    private CustomAuthenticationFilter filter(){return new CustomAuthenticationFilter();}
+    private CustomAuthenticationFilter filter(){return new CustomAuthenticationFilter(rq);}
     @Test void request_continues_to_the_next_chain_once() throws Exception {
         var count=new AtomicInteger();
         filter().doFilter(new MockHttpServletRequest("GET","/"),new MockHttpServletResponse(),(req,res)->count.incrementAndGet());
