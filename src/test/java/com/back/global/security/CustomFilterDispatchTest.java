@@ -41,8 +41,49 @@ class CustomFilterDispatchTest {
         when(rq.getHeader("Authorization","")).thenReturn("Bearer missing-key");
         when(members.findByApiKey("missing-key")).thenReturn(java.util.Optional.empty());
         var response=new MockHttpServletResponse();var count=new AtomicInteger();
-        var error=assertThrows(com.back.global.exception.ServiceException.class,()->filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),response,(req,res)->count.incrementAndGet()));
-        assertEquals("401-3",error.getRsData().resultCode());assertEquals(0,count.get());
+        filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),response,(req,res)->count.incrementAndGet());
+        assertEquals(401,response.getStatus());assertEquals(0,count.get());
+    }
+
+    @Test void invalid_key_writes_json_and_stops_before_controller() throws Exception {
+        when(rq.getHeader("Authorization","")).thenReturn("Bearer missing-key");
+        when(members.findByApiKey("missing-key")).thenReturn(java.util.Optional.empty());
+        var response=new MockHttpServletResponse();var count=new AtomicInteger();
+        filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),response,(req,res)->count.incrementAndGet());
+        assertEquals(401,response.getStatus());assertEquals(0,count.get());
+        var body=tools.jackson.databind.json.JsonMapper.builder().build().readValue(response.getContentAsString(),java.util.Map.class);
+        assertEquals("401-3",body.get("resultCode"));
+    }
+    @Test void error_message_quotes_and_korean_are_encoded_as_valid_json() throws Exception {
+        when(rq.getHeader("Authorization","")).thenReturn("Bearer missing-key");
+        String message="인증 \"실패\"\n다시 확인";
+        when(members.findByApiKey("missing-key")).thenThrow(new com.back.global.exception.ServiceException("401-3",message));
+        var response=new MockHttpServletResponse();
+        filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),response,(req,res)->fail("chain must stop"));
+        var body=tools.jackson.databind.json.JsonMapper.builder().build().readValue(response.getContentAsString(),java.util.Map.class);
+        assertEquals(message,body.get("msg"));assertEquals("UTF-8",response.getCharacterEncoding());
+    }
+    @Test void real_public_entry_points_skip_credential_parsing() throws Exception {
+        var count=new AtomicInteger();var filter=filter();
+        for(String uri:new String[]{"/api/v1/members","/api/v1/members/login"})
+            filter.doFilter(new MockHttpServletRequest("POST",uri),new MockHttpServletResponse(),(req,res)->count.incrementAndGet());
+        filter.doFilter(new MockHttpServletRequest("DELETE","/api/v1/members/logout"),new MockHttpServletResponse(),(req,res)->count.incrementAndGet());
+        assertEquals(3,count.get());verifyNoInteractions(rq,members);
+    }
+    @Test void malformed_header_is_json_401_without_member_lookup() throws Exception {
+        when(rq.getHeader("Authorization","")).thenReturn("Basic wrong");
+        var response=new MockHttpServletResponse();
+        filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),response,(req,res)->fail("chain must stop"));
+        assertEquals(401,response.getStatus());verifyNoInteractions(members);
+    }
+    @Test void validation_has_not_yet_registered_a_security_authentication() throws Exception {
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        try {
+            when(rq.getHeader("Authorization","")).thenReturn("Bearer demo-key");
+            when(members.findByApiKey("demo-key")).thenReturn(java.util.Optional.of(new com.back.domain.member.member.entity.Member("sample","unused","회원")));
+            filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),new MockHttpServletResponse(),(req,res)->{});
+            assertNull(org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication());
+        } finally {org.springframework.security.core.context.SecurityContextHolder.clearContext();}
     }
 
 }

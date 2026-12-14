@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "94강: 회원·글·댓글·토큰 재발급 및 관리자 조회·통계를 검증합니다.",
+    "description": "112강 완료: JWT·쿠키·재발급·관리자 경계와 필터의 무효 인증 조기 JSON 거부·익명 공개 통과를 검증합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -425,6 +425,34 @@
       }
     },
     {
+      "name": "공개 API도 명시한 무효 키는 조기 거부",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"조기 거부 HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"필터 JSON 오류 코드\", () => pm.expect(pm.response.json().resultCode).to.eql(\"401-3\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer definitely-missing-key"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/posts"
+      }
+    },
+    {
       "name": "로그아웃",
       "event": [
         {
@@ -468,6 +496,28 @@
         },
         "header": [],
         "url": "{{baseUrl}}/api/v1/members/me"
+      }
+    },
+    {
+      "name": "익명 공개 조회는 통과",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"익명 공개 HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/posts"
       }
     },
     {

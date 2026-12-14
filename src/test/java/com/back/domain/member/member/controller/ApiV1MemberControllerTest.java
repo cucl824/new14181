@@ -100,7 +100,7 @@ public class ApiV1MemberControllerTest {
                             assertThat(apiKeyCookie.getPath()).isEqualTo("/");
                             assertThat(apiKeyCookie.isHttpOnly()).isTrue();
 
-                            Cookie accessTokenCookie = result.getResponse().getCookie("accessToken");
+                            Cookie accessTokenCookie = java.util.Arrays.stream(result.getResponse().getCookies()).filter(cookie -> "accessToken".equals(cookie.getName())).reduce((first, last) -> last).orElseThrow();
                             assertThat(accessTokenCookie.getValue()).isNotBlank();
                             assertThat(accessTokenCookie.getPath()).isEqualTo("/");
                             assertThat(apiKeyCookie.isHttpOnly()).isTrue();
@@ -179,7 +179,7 @@ public class ApiV1MemberControllerTest {
                     assertThat(apiKeyCookie.getPath()).isEqualTo("/");
                     assertThat(apiKeyCookie.isHttpOnly()).isTrue();
 
-                    Cookie accessTokenCookie = result.getResponse().getCookie("accessToken");
+                    Cookie accessTokenCookie = java.util.Arrays.stream(result.getResponse().getCookies()).filter(cookie -> "accessToken".equals(cookie.getName())).reduce((first, last) -> last).orElseThrow();
                     assertThat(accessTokenCookie.getValue()).isEmpty();
                     assertThat(accessTokenCookie.getMaxAge()).isEqualTo(0);
                     assertThat(accessTokenCookie.getPath()).isEqualTo("/");
@@ -206,7 +206,7 @@ public class ApiV1MemberControllerTest {
                 .andExpect(header().string("Authorization", not(blankOrNullString())))
                 .andExpect(
                         result -> {
-                            Cookie accessTokenCookie = result.getResponse().getCookie("accessToken");
+                            Cookie accessTokenCookie = java.util.Arrays.stream(result.getResponse().getCookies()).filter(cookie -> "accessToken".equals(cookie.getName())).reduce((first, last) -> last).orElseThrow();
                             assertThat(accessTokenCookie.getValue()).isNotBlank();
                             assertThat(accessTokenCookie.getPath()).isEqualTo("/");
                             assertThat(accessTokenCookie.isHttpOnly()).isTrue();
