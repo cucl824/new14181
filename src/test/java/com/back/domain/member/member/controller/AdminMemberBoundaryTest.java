@@ -22,4 +22,9 @@ class AdminMemberBoundaryTest {
         mvc.perform(get("/api/v1/adm/members/999999").header("Authorization","Bearer admin"))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.resultCode").value("404-1"));
     }
+
+    @Test void anonymous_member_list_request_requires_authentication() throws Exception {
+        mvc.perform(get("/api/v1/adm/members"))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.resultCode").value("401-1"));
+    }
 }
