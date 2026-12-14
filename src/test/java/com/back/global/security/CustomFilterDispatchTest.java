@@ -19,4 +19,13 @@ class CustomFilterDispatchTest {
         filter().doFilter(new MockHttpServletRequest("GET","/"),new MockHttpServletResponse(),(req,res)->count.incrementAndGet());
         assertEquals(1,count.get());
     }
+    @Test void independent_requests_are_not_skipped_by_a_global_flag() throws Exception {
+        var count=new AtomicInteger(); var filter=filter();
+        for(int i=0;i<2;i++)filter.doFilter(new MockHttpServletRequest("GET","/"),new MockHttpServletResponse(),(req,res)->count.incrementAndGet());
+        assertEquals(2,count.get());
+    }
+    @Test void downstream_servlet_exception_is_not_silently_swallowed() {
+        assertThrows(ServletException.class,()->filter().doFilter(new MockHttpServletRequest("GET","/"),new MockHttpServletResponse(),(req,res)->{throw new ServletException("downstream-test");}));
+    }
+
 }
