@@ -17,4 +17,9 @@ class AdminMemberBoundaryTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].username").exists())
                 .andExpect(jsonPath("$[0].password").doesNotExist()).andExpect(jsonPath("$[0].apiKey").doesNotExist());
     }
+
+    @Test void unknown_member_id_is_a_json_404() throws Exception {
+        mvc.perform(get("/api/v1/adm/members/999999").header("Authorization","Bearer admin"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.resultCode").value("404-1"));
+    }
 }
