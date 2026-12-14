@@ -77,4 +77,14 @@ class JwtRequestFlowTest {
                 .andExpect(status().isForbidden());
         assertEquals(title,posts.findById(1).orElseThrow().getTitle());
     }
+
+    @Test void jwt_post_response_contains_the_authenticated_authors_name() throws Exception {
+        var member=members.findByUsername("user2").orElseThrow();
+        String jwt=members.genAccessToken(member);
+        mvc.perform(post("/api/v1/posts").header("Authorization","Bearer ignored-key "+jwt)
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"title":"JWT 작성자 이름","content":"인증 스냅샷과 응답 표시 이름을 구분합니다."}
+                        """))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.authorName").value(member.getName()));
+    }
 }
