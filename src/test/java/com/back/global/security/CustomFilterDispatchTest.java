@@ -28,4 +28,13 @@ class CustomFilterDispatchTest {
         assertThrows(ServletException.class,()->filter().doFilter(new MockHttpServletRequest("GET","/"),new MockHttpServletResponse(),(req,res)->{throw new ServletException("downstream-test");}));
     }
 
+    @Test void anonymous_public_api_continues_without_member_lookup() throws Exception {
+        when(rq.getHeader("Authorization","")).thenReturn("");
+        when(rq.getCookieValue("apiKey","")).thenReturn("");
+        when(rq.getCookieValue("accessToken","")).thenReturn("");
+        var count=new AtomicInteger();
+        filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),new MockHttpServletResponse(),(req,res)->count.incrementAndGet());
+        assertEquals(1,count.get()); verifyNoInteractions(members);
+    }
+
 }
