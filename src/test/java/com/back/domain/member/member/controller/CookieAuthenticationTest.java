@@ -31,8 +31,8 @@ class CookieAuthenticationTest {
         assertNotNull(cookie);
         mvc.perform(get("/api/v1/members/me").cookie(cookie))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value(members.findByUsername("user2").orElseThrow().getId()))
-                .andExpect(jsonPath("$.data.apiKey").doesNotExist());
+                .andExpect(jsonPath("$.id").value(members.findByUsername("user2").orElseThrow().getId()))
+                .andExpect(jsonPath("$.apiKey").doesNotExist());
     }
     @Test void different_header_member_has_precedence_over_cookie_member() throws Exception {
         var headerMember=members.findByUsername("user1").orElseThrow();
@@ -41,7 +41,7 @@ class CookieAuthenticationTest {
                 .header("Authorization","Bearer "+headerMember.getApiKey())
                 .cookie(new Cookie("apiKey",cookieMember.getApiKey())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value(headerMember.getId()));
+                .andExpect(jsonPath("$.id").value(headerMember.getId()));
     }
     @Test void cookie_authentication_still_enforces_post_ownership() throws Exception {
         var other=members.findByUsername("user2").orElseThrow();

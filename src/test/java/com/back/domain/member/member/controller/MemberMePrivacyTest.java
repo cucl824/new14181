@@ -20,10 +20,10 @@ class MemberMePrivacyTest {
         mvc.perform(get("/api/v1/members/me").param("id","1")
                 .header("Authorization","Bearer "+user2.getApiKey()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value(user2.getId()))
-                .andExpect(jsonPath("$.data.name").value(user2.getName()))
-                .andExpect(jsonPath("$.data.password").doesNotExist())
-                .andExpect(jsonPath("$.data.apiKey").doesNotExist());
+                .andExpect(jsonPath("$.id").value(user2.getId()))
+                .andExpect(jsonPath("$.name").value(user2.getName()))
+                .andExpect(jsonPath("$.password").doesNotExist())
+                .andExpect(jsonPath("$.apiKey").doesNotExist());
     }
     @Test void me_cannot_use_query_key_as_authentication() throws Exception {
         var key=members.findByUsername("user1").orElseThrow().getApiKey();

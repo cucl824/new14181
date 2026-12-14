@@ -27,7 +27,7 @@ class JwtRequestFlowTest {
     private void expectMember(String key,String token,String username) throws Exception {
         mvc.perform(get("/api/v1/members/me").header("Authorization","Bearer "+key+" "+token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value(members.findByUsername(username).orElseThrow().getId()));
+                .andExpect(jsonPath("$.id").value(members.findByUsername(username).orElseThrow().getId()));
     }
     @Test void valid_jwt_member_has_precedence_over_different_api_key_member() throws Exception {
         var user2=members.findByUsername("user2").orElseThrow();
@@ -45,7 +45,7 @@ class JwtRequestFlowTest {
         }
         mvc.perform(get("/api/v1/members/me").cookie(response.getCookies()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value(members.findByUsername("user2").orElseThrow().getId()));
+                .andExpect(jsonPath("$.id").value(members.findByUsername("user2").orElseThrow().getId()));
     }
     @Test void invalid_jwt_falls_back_to_valid_api_key() throws Exception { expectMember("user2","broken-token","user2"); }
     @Test void expired_jwt_falls_back_to_valid_api_key() throws Exception {

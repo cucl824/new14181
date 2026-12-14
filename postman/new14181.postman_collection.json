@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "new14181 - API Key 실습",
-    "description": "75강 완료: API Key 필수·JWT 우선 인증, 쿠키·헤더 전달과 글·댓글 인가 및 로그아웃을 검증합니다.",
+    "description": "91강: 내 정보는 username을 포함한 DTO 직접 응답이며 비밀 값은 제외합니다.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -160,7 +160,7 @@
           "script": {
             "exec": [
               "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"인증 정보 미노출\", () => { const data = pm.response.json().data; pm.expect(data).not.to.have.property(\"password\"); pm.expect(data).not.to.have.property(\"apiKey\"); });"
+              "pm.test(\"인증 정보 미노출\", () => { const data = pm.response.json(); pm.expect(data).not.to.have.property(\"password\"); pm.expect(data).not.to.have.property(\"apiKey\"); });"
             ],
             "type": "text/javascript"
           }
