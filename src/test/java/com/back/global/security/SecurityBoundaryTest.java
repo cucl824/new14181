@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
 class SecurityBoundaryTest {
     @Autowired MockMvc mvc;
-    @Test void learning_chain_routes_requests_and_preserves_controller_authentication() throws Exception {
+    @Test void public_reads_and_login_remain_accessible() throws Exception {
         mvc.perform(get("/api/v1/posts")).andExpect(status().isOk());
         mvc.perform(post("/api/v1/members/login").contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -35,5 +35,17 @@ class SecurityBoundaryTest {
         org.junit.jupiter.api.Assertions.assertNull(member.getHandler());
         mvc.perform(get("/api/v1/adm/members").header("Authorization","Bearer admin"))
                 .andExpect(status().isOk()).andExpect(handler().handlerType(com.back.domain.member.member.controller.ApiV1AdmMemberController.class));
+    }
+    @Test void anonymous_write_and_profile_are_stopped_before_controller() throws Exception {
+        var write=mvc.perform(post("/api/v1/posts").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.resultCode").value("401-1")).andReturn();
+        org.junit.jupiter.api.Assertions.assertNull(write.getHandler());
+        var profile=mvc.perform(get("/api/v1/members/me"))
+                .andExpect(status().isUnauthorized()).andReturn();
+        org.junit.jupiter.api.Assertions.assertNull(profile.getHandler());
+    }
+    @Test void post_detail_is_public_after_the_lecture121_revert() throws Exception {
+        mvc.perform(get("/api/v1/posts/1"))
+                .andExpect(status().isOk()).andExpect(handler().methodName("getItem"));
     }
 }
