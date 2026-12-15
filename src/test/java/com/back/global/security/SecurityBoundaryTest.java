@@ -26,4 +26,14 @@ class SecurityBoundaryTest {
                         """))
                 .andExpect(status().isUnauthorized());
     }
+    @Test void admin_url_is_denied_before_controller_selection() throws Exception {
+        var anonymous=mvc.perform(get("/api/v1/adm/members"))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.resultCode").value("401-1")).andReturn();
+        org.junit.jupiter.api.Assertions.assertNull(anonymous.getHandler());
+        var member=mvc.perform(get("/api/v1/adm/members").header("Authorization","Bearer user1"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.resultCode").value("403-1")).andReturn();
+        org.junit.jupiter.api.Assertions.assertNull(member.getHandler());
+        mvc.perform(get("/api/v1/adm/members").header("Authorization","Bearer admin"))
+                .andExpect(status().isOk()).andExpect(handler().handlerType(com.back.domain.member.member.controller.ApiV1AdmMemberController.class));
+    }
 }
