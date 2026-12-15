@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class CustomFilterDispatchTest {
+    @org.junit.jupiter.api.AfterEach void clearSecurityContext(){org.springframework.security.core.context.SecurityContextHolder.clearContext();}
     private final MemberService members=mock(MemberService.class);
     private final Rq rq=mock(Rq.class);
     private CustomAuthenticationFilter filter(){return new CustomAuthenticationFilter(members,rq);}
@@ -76,13 +77,13 @@ class CustomFilterDispatchTest {
         filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),response,(req,res)->fail("chain must stop"));
         assertEquals(401,response.getStatus());verifyNoInteractions(members);
     }
-    @Test void validation_has_not_yet_registered_a_security_authentication() throws Exception {
+    @Test void validated_member_is_registered_before_the_next_filter() throws Exception {
         org.springframework.security.core.context.SecurityContextHolder.clearContext();
         try {
             when(rq.getHeader("Authorization","")).thenReturn("Bearer demo-key");
             when(members.findByApiKey("demo-key")).thenReturn(java.util.Optional.of(new com.back.domain.member.member.entity.Member("sample","unused","회원")));
             filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),new MockHttpServletResponse(),(req,res)->{});
-            assertNull(org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication());
+            var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication(); assertNotNull(auth); assertTrue(auth.isAuthenticated()); assertEquals("sample",auth.getName());
         } finally {org.springframework.security.core.context.SecurityContextHolder.clearContext();}
     }
 
