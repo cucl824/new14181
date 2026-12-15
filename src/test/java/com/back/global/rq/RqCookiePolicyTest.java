@@ -12,7 +12,7 @@ import static org.mockito.Mockito.*;
 
 class RqCookiePolicyTest {
     private final MockHttpServletResponse response=new MockHttpServletResponse();
-    private final Rq rq=new Rq(mock(MemberService.class),new MockHttpServletRequest(),response);
+    private final Rq rq=new Rq(new MockHttpServletRequest(),response);
     @ParameterizedTest @NullAndEmptySource @ValueSource(strings={"   "})
     void absent_cookie_values_expire_the_existing_cookie(String value) {
         rq.setCookie("apiKey",value);

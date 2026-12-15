@@ -55,10 +55,10 @@ class JwtRequestFlowTest {
         mvc.perform(get("/api/v1/members/me").header("Authorization","Bearer unknown-key broken-token"))
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.resultCode").value("401-3"));
     }
-    @Test void access_cookie_without_api_key_is_401() throws Exception {
+    @Test void valid_access_cookie_without_api_key_authenticates() throws Exception {
         String jwt=members.genAccessToken(members.findByUsername("user1").orElseThrow());
         mvc.perform(get("/api/v1/members/me").cookie(new Cookie("accessToken",jwt)))
-                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.resultCode").value("401-1"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.username").value("user1"));
     }
     @Test void signed_but_wrong_member_claims_fall_back_instead_of_500() throws Exception {
         expectMember("user2",Ut.jwt.toString(secret,60,Map.of("id","wrong-type","username","user1")),"user2");

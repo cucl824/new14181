@@ -48,4 +48,9 @@ class SecurityBoundaryTest {
         mvc.perform(get("/api/v1/posts/1"))
                 .andExpect(status().isOk()).andExpect(handler().methodName("getItem"));
     }
+    @Test void authenticated_request_does_not_authenticate_the_next_request() throws Exception {
+        mvc.perform(get("/api/v1/adm/members").header("Authorization","Bearer admin")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/adm/members")).andExpect(status().isUnauthorized());
+        org.junit.jupiter.api.Assertions.assertNull(org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication());
+    }
 }

@@ -21,6 +21,7 @@ class AccessTokenRenewalTest {
         var response=mvc.perform(get("/api/v1/members/me").header("Authorization","Bearer user1 "+token))
                 .andExpect(status().isOk()).andReturn().getResponse();
         String renewed=response.getHeader("Authorization"); assertNotNull(renewed);
+        assertEquals(1L,Arrays.stream(response.getCookies()).filter(c->c.getName().equals("accessToken")).count(),"filter must renew only once per request");
         var cookie=Arrays.stream(response.getCookies()).filter(c->c.getName().equals("accessToken")).reduce((a,b)->b).orElseThrow();
         assertEquals(renewed,cookie.getValue()); assertTrue(cookie.isHttpOnly()); assertEquals("/",cookie.getPath());
         assertEquals(members.findByUsername("user1").orElseThrow().getId(),members.payload(renewed).get("id"));
