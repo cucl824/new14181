@@ -81,9 +81,10 @@ class CustomFilterDispatchTest {
         org.springframework.security.core.context.SecurityContextHolder.clearContext();
         try {
             when(rq.getHeader("Authorization","")).thenReturn("Bearer demo-key");
-            when(members.findByApiKey("demo-key")).thenReturn(java.util.Optional.of(new com.back.domain.member.member.entity.Member("sample","unused","회원")));
+            when(members.findByApiKey("demo-key")).thenReturn(java.util.Optional.of(new com.back.domain.member.member.entity.Member(3,"sample","회원")));
             filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),new MockHttpServletResponse(),(req,res)->{});
             var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication(); assertNotNull(auth); assertTrue(auth.isAuthenticated()); assertEquals("sample",auth.getName());
+            var principal=assertInstanceOf(SecurityUser.class,auth.getPrincipal()); assertEquals(3,principal.getId()); assertEquals("회원",principal.getName()); assertEquals("",principal.getPassword());
         } finally {org.springframework.security.core.context.SecurityContextHolder.clearContext();}
     }
 
