@@ -88,4 +88,15 @@ class CustomFilterDispatchTest {
         } finally {org.springframework.security.core.context.SecurityContextHolder.clearContext();}
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"admin","system","user1"})
+    void only_admin_usernames_receive_the_admin_role(String username) throws Exception {
+        when(rq.getHeader("Authorization","")).thenReturn("Bearer role-key");
+        when(members.findByApiKey("role-key")).thenReturn(java.util.Optional.of(new com.back.domain.member.member.entity.Member(3,username,"권한 확인")));
+        filter().doFilter(new MockHttpServletRequest("GET","/api/v1/posts"),new MockHttpServletResponse(),(req,res)->{
+            var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            assertTrue(auth.isAuthenticated());
+            assertEquals(!username.equals("user1"),auth.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_ADMIN")));
+        });
+    }
 }
