@@ -18,12 +18,12 @@ class RqCookiePolicyTest {
         rq.setCookie("apiKey",value);
         var cookie=response.getCookie("apiKey");
         assertNotNull(cookie); assertEquals(0,cookie.getMaxAge());
-        assertEquals("/",cookie.getPath()); assertTrue(cookie.isHttpOnly());
+        assertEquals("/",cookie.getPath()); assertTrue(cookie.isHttpOnly()); assertTrue(cookie.getSecure()); assertEquals("localhost",cookie.getDomain()); assertEquals("Strict",cookie.getAttribute("SameSite"));
     }
-    @Test void normal_cookie_remains_a_session_cookie() {
+    @Test void normal_cookie_is_persistent_and_scoped_to_local_https() {
         rq.setCookie("apiKey","demo-only");
         var cookie=response.getCookie("apiKey");
         assertNotNull(cookie); assertEquals("demo-only",cookie.getValue());
-        assertEquals(-1,cookie.getMaxAge()); assertTrue(cookie.isHttpOnly());
+        assertEquals(31536000,cookie.getMaxAge()); assertTrue(cookie.isHttpOnly()); assertTrue(cookie.getSecure()); assertEquals("localhost",cookie.getDomain()); assertEquals("Strict",cookie.getAttribute("SameSite"));
     }
 }
