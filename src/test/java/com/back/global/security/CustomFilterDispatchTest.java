@@ -11,6 +11,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class CustomFilterDispatchTest {
+    private tools.jackson.databind.ObjectMapper previousMapper;
+    @org.junit.jupiter.api.BeforeEach void configureUnitJson(){
+        previousMapper=com.back.standard.util.Ut.json.objectMapper;
+        com.back.standard.util.Ut.json.objectMapper=tools.jackson.databind.json.JsonMapper.builder().build();
+    }
+    @org.junit.jupiter.api.AfterEach void restoreUnitJson(){com.back.standard.util.Ut.json.objectMapper=previousMapper;}
     @org.junit.jupiter.api.AfterEach void clearSecurityContext(){org.springframework.security.core.context.SecurityContextHolder.clearContext();}
     private final MemberService members=mock(MemberService.class);
     private final Rq rq=mock(Rq.class);

@@ -6,6 +6,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class JsonUtilityTest {
+    private tools.jackson.databind.ObjectMapper previousMapper;
+    @org.junit.jupiter.api.BeforeEach void configureUnitJson(){
+        previousMapper=com.back.standard.util.Ut.json.objectMapper;
+        com.back.standard.util.Ut.json.objectMapper=tools.jackson.databind.json.JsonMapper.builder().build();
+    }
+    @org.junit.jupiter.api.AfterEach void restoreUnitJson(){com.back.standard.util.Ut.json.objectMapper=previousMapper;}
     public static class BrokenValue {public String getValue(){throw new IllegalStateException("conversion-test");}}
     @Test void errors_escape_text_and_hide_internal_status(){
         String message="한글 \"인용\"\n다음 줄";
