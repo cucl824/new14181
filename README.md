@@ -1,10 +1,10 @@
 # new14181
 
-Spring Boot 회원가입·API Key/쿠키/JWT 인증·작성자 인가를 **18~122강**까지 단계별로 학습합니다.
+Spring Boot 회원가입·API Key/쿠키/JWT 인증·작성자 인가를 **18~132강**까지 단계별로 학습합니다.
 
 [강의 목차](https://www.slog.gg/p/14181) · [원본 저장소](https://github.com/jhs512/p-14181-2) · [시작 코드: 원본 태그 015](https://github.com/jhs512/p-14181-2/tree/015)
 
-원본 `015`(`3ffaf596c1924044f5b94f58c9bce7e9e608ade0`) 이력을 유지하고 그 뒤에 학습 커밋 `001`~`101`을 쌓았습니다. 커밋 제목의 학습 번호와 원본 강의 태그 번호는 별개입니다. 서버 변경은 해당 강의 원본을 참고하고, 설명·실패 경로 테스트·Postman 실습 파일을 함께 기록합니다.
+원본 `015`(`3ffaf596c1924044f5b94f58c9bce7e9e608ade0`) 이력을 유지하고 그 뒤에 학습 커밋 `001`~`110`을 쌓았습니다. 커밋 제목의 학습 번호와 원본 강의 태그 번호는 별개입니다. 서버 변경은 해당 강의 원본을 참고하고, 설명·실패 경로 테스트·Postman 실습 파일을 함께 기록합니다.
 
 ## 학습 순서
 
@@ -113,8 +113,17 @@ Spring Boot 회원가입·API Key/쿠키/JWT 인증·작성자 인가를 **18~12
 | 099 | 119강 | 관리자 URL 인가를 Security로 이동 | [설명](docs/lessons/099-lessons-119.md) |
 | 100 | 120~121강 | 공개·인증 경로와 상세 조회 복구 | [설명](docs/lessons/100-lessons-120-121.md) |
 | 101 | 122강 | 요청 범위 Rq와 인증 중복 제거 | [설명](docs/lessons/101-lessons-122.md) |
+| 102 | 123~124강 | Principal에서 회원 복원·요청 컨텍스트 | [설명](docs/lessons/102-lessons-123-124.md) |
+| 103 | 125강 | 주입받은 mapper로 보안 오류 JSON 통일 | [설명](docs/lessons/103-lessons-125.md) |
+| 104 | 126강 | 공통 JSON 유틸리티 | [설명](docs/lessons/104-lessons-126.md) |
+| 105 | 127강 | Boot mapper 설정 공유 | [설명](docs/lessons/105-lessons-127.md) |
+| 106 | 128강 | API 설명·트랜잭션 확인 | [설명](docs/lessons/106-lessons-128.md) |
+| 107 | 129강 | 기본 로그인·인증 기능 명시적 해제 | [설명](docs/lessons/107-lessons-129.md) |
+| 108 | 130강 | WithUserDetails 테스트 인증 | [설명](docs/lessons/108-lessons-130.md) |
+| 109 | 131강 | Secure·SameSite·지속 쿠키 | [설명](docs/lessons/109-lessons-131.md) |
+| 110 | 132강 | Security CORS와 사전 요청 | [설명](docs/lessons/110-lessons-132.md) |
 
-코드 변경이 없는 개념 강의는 설명·브라우저 실습·요청 예제로 기록했습니다. 이번 113~122강은 관련 설명·최종 코드 차이를 기준으로 6개 커밋으로 묶었습니다. 최신 파일은 122강 완료 상태입니다. 과거 문서는 당시 구현을 설명하므로 해당 학습 커밋의 파일과 함께 읽습니다.
+코드 변경이 없는 개념 강의는 설명·브라우저 실습·요청 예제로 기록했습니다. 이번 113~122강은 관련 설명·최종 코드 차이를 기준으로 6개 커밋으로 묶었습니다. 이번 123~132강은 123~124강을 묶어 9개 커밋으로 기록했습니다. 최신 파일은 132강 완료 상태입니다. 과거 문서는 당시 구현을 설명하므로 해당 학습 커밋의 파일과 함께 읽습니다.
 
 ```powershell
 git log --oneline
@@ -139,7 +148,7 @@ JDK 25와 저장소에 포함된 Gradle Wrapper를 사용합니다.
 
 개발 프로필은 프로젝트 폴더의 H2 파일 `db_dev.mv.db`, 테스트 프로필은 메모리 H2를 사용합니다. 초기 실습 회원은 `user1`, `user2`, `user3`이고 비밀번호는 `1234`입니다. 이 값들은 강의의 로컬 실습용 데이터입니다.
 
-## 122강 현재 인증 흐름
+## 132강 현재 인증 흐름
 
 회원가입 비밀번호는 BCrypt 해시로 저장합니다. 로그인은 matches로 확인하고 DB API Key와 서명 JWT를 JSON·HttpOnly 쿠키로 반환합니다. JWT에는 id·username·name·iat·exp를 담으며 password·API Key는 넣지 않습니다.
 
@@ -148,12 +157,11 @@ sequenceDiagram
     participant C as 클라이언트
     participant F as 인증 필터
     participant S as Spring Security
-    participant R as 요청별 Rq
+    participant R as Rq / SecurityContext
     participant A as 컨트롤러
     C->>F: API 요청 + 헤더 또는 쿠키
     Note over F: 키·JWT가 있으면 검증, 무효이면 JSON 401
     opt 자격 증명 검증 성공
-        F->>R: 검증한 Member 저장
         F->>S: SecurityUser·Authentication 등록
     end
     F->>S: 다음 필터 진행
@@ -162,7 +170,7 @@ sequenceDiagram
         S-->>C: JSON 401 또는 403
     else 접근 허용
         S->>A: 컨트롤러 실행
-        A->>R: 저장된 actor 재사용
+        A->>R: principal에서 Member 스냅샷 복원
         Note over A: 작성자 인가·최신 데이터 조회·업무 처리
         A-->>C: 결과 응답
     end
@@ -172,17 +180,17 @@ sequenceDiagram
 
 토큰 검증은 CustomAuthenticationFilter, URL 인가는 Spring Security가 담당합니다. SecurityUser에 id·username·name·권한을 담고, 관리자에게 ROLE_ADMIN을 부여합니다. 관리자 컨트롤러의 반복 역할 검사를 제거했습니다. 글·댓글 작성자 인가는 계속 엔티티에서 확인합니다.
 
-Rq는 @RequestScope로 요청마다 Member actor를 보관합니다. getActor()가 다시 토큰을 검증하거나 DB를 조회하지 않으며, 필터가 저장한 동일 객체를 재사용합니다. 내 정보 API의 최신 데이터 조회는 별도입니다. 컨텍스트를 세션 저장소에 명시적으로 저장하는 코드는 없고, 다음 API 요청도 자격 증명을 검증합니다.
+Rq는 상태 없는 싱글턴입니다. getActor()는 SecurityContext의 SecurityUser에서 새 Member 스냅샷을 복원합니다. actor 필드와 RequestScope는 제거했으며 토큰 검증·회원 DB 조회를 다시 수행하지 않습니다. 내 정보 API의 최신 데이터 조회는 별도입니다. 컨텍스트를 세션 저장소에 명시적으로 저장하는 코드는 없고, 다음 API 요청도 자격 증명을 검증합니다.
 
 ## 전달·권한·설정
 
 | 항목 | 현재 계약 |
 |---|---|
 | 헤더 | Authorization: Bearer apiKey accessToken, JWT 생략 가능 |
-| 쿠키 | apiKey와 선택적인 accessToken, HttpOnly·Path=/ |
+| 쿠키 | apiKey·accessToken, HttpOnly·Secure·SameSite=Strict·Path=/·Domain=localhost, 정상 값 1년·삭제 0초 |
 | 선택 순서 | 비어 있지 않은 Authorization 우선. 실패한 헤더를 쿠키로 우회하지 않음 |
 | JWT 우선 | 유효 JWT면 그 회원을 사용, API Key의 DB 검증 생략 |
-| 현재 Rq | 요청별 actor 저장소. 인증은 필터에서 한 번 처리 |
+| 현재 Rq | principal에서 회원 복원. 인증은 필터에서 한 번 처리 |
 | 관리자 | system/admin → ROLE_ADMIN, 관리자 URL은 hasRole("ADMIN") |
 | 작성자 | 해당 글·댓글 작성자만 수정·삭제 |
 | JWT_SECRET_KEY | 운영 환경변수, dev/test에는 공개 학습 기본값 |
@@ -192,7 +200,32 @@ Rq는 @RequestScope로 요청마다 Member actor를 보관합니다. getActor()�
 
 헤더는 강의용 두 값 복합 형식이며 일반적인 JWT 단독 Bearer와 다릅니다. 필터가 유효한 accessToken 쿠키만 받은 경우도 인증할 수 있습니다. 헤더에서 JWT만 Bearer 뒤 첫 값으로 보내면 API Key로 해석되므로 JWT 단독 헤더 형식을 추가한 것은 아닙니다. Postman·Swagger에서는 키 다음 JWT 순서로 보냅니다. 재발급 Authorization 응답은 Bearer 접두사 없는 JWT 원문입니다.
 
-HttpOnly여도 로그인 JSON에는 두 인증 값이 있습니다. 세션 쿠키의 수명과 JWT exp는 별개입니다. 장기 키 회전·재사용 탐지·표준 refresh endpoint는 완성하지 않았습니다. CSRF 해제·H2 허용은 학습용 중간 설정이며 인증 쿠키의 운영 보안 정책을 완성한 것은 아닙니다.
+HttpOnly여도 로그인 JSON에는 두 인증 값이 있습니다. 쿠키의 1년 보관과 JWT의 기본 20분 만료는 별개입니다. 만료 JWT는 유효한 장기 API Key가 있으면 기존 로직으로 재발급됩니다. 장기 키 회전·재사용 탐지·표준 refresh endpoint는 완성하지 않았습니다. 폼 로그인·HTTP Basic·Security 기본 로그아웃·sessionManagement 설정자는 명시적으로 해제했습니다. sessionManagement.disable() 자체를 STATELESS 정책과 같다고 보지는 않습니다. CSRF 해제·H2 허용은 학습용 설정이며 인증 쿠키의 운영 보안 정책을 완성한 것은 아닙니다.
+
+
+로컬 HTTPS 실습은 다음처럼 실행합니다. build의 인증서는 로컬 테스트용이며 Git에서 제외됩니다. `--insecure`는 아래 자체 서명 localhost 인증서를 검증할 때만 사용합니다.
+
+```powershell
+if (!(Test-Path build/local-learning.p12)) {
+    New-Item -ItemType Directory -Force build | Out-Null
+    & "$env:JAVA_HOME/bin/keytool.exe" -genkeypair -alias local-learning -keyalg RSA -keysize 2048 -validity 2 -dname "CN=localhost" -ext "SAN=dns:localhost,ip:127.0.0.1" -storetype PKCS12 -keystore build/local-learning.p12 -storepass local-learning-only -noprompt
+}
+.\gradlew.bat bootRun --args="--spring.profiles.active=test --server.port=8443 --server.ssl.enabled=true --server.ssl.key-store=file:./build/local-learning.p12 --server.ssl.key-store-password=local-learning-only"
+```
+
+## JSON·문서·테스트 인증
+
+오류 응답은 Ut.json.toString(RsData)으로 변환합니다. AppConfig가 Boot의 ObjectMapper를 초기화 시 전달하므로 유틸리티가 Spring을 직접 참조하지 않으며 애플리케이션 직렬화 설정을 공유합니다. 내부 statusCode는 JSON에서 숨깁니다. 유틸리티의 변환 실패 기본값은 null일 수 있어 정상 JSON과 구분합니다.
+
+회원·관리자 API에는 Operation 설명을 보완했고 쓰기/조회 트랜잭션을 확인했습니다. 업무 테스트는 WithUserDetails → CustomUserDetailsService → SecurityUser로 인증 상태를 준비합니다. 실제 API Key·JWT 검증 테스트와 HTTP 로그인 실습은 그대로 유지합니다. 테스트 인증 준비가 실제 로그인 API를 호출하는 것은 아닙니다.
+
+## 쿠키와 CORS 실습 범위
+
+131강 쿠키는 원본처럼 localhost 도메인의 학습용 설정입니다. HTTPS localhost에서 검증했고, IP 주소·배포 도메인에 그대로 적용하는 설정은 아닙니다. HTTPS 검증에는 일회성 로컬 인증서를 사용하고 커밋하지 않았습니다. 기본 HTTP 실행에서는 Authorization 헤더로 실습할 수 있습니다.
+
+132강은 /api/** CORS를 Security 체인에서 처리하며 MVC의 중복 설정을 제거했습니다. 허용 출처는 https://cdpn.io 및 http://localhost:3000, 메서드는 GET·POST·PUT·PATCH·DELETE·OPTIONS, 요청 헤더는 전체, credentials는 허용입니다. 사전 OPTIONS 요청은 자격 증명 없이 처리하고, 실제 보호 API는 이후 인증·인가를 적용합니다.
+
+CORS 허용과 SameSite 쿠키 전송은 별개입니다. Strict 쿠키는 cross-site 요청에서 제한되며, 브라우저 쿠키 호출은 credentials 설정도 필요합니다. 현재 CORS는 Authorization 응답 헤더를 exposedHeaders에 추가하지 않았으므로 교차 출처 JavaScript에서 재발급 헤더를 읽는 단계까지 완성한 것은 아닙니다.
 
 ## API 응답
 
@@ -225,16 +258,16 @@ Postman 컬렉션은 로그인 두 값 저장, 응답 JWT 재발급 갱신, 로�
 
 ```powershell
 node --test postman/login-post-response.test.cjs postman/refresh-post-response.test.cjs
-npx.cmd --yes newman@6.2.1 run postman/new14181.postman_collection.json
+npx.cmd --yes newman@6.2.1 run postman/new14181.postman_collection.json --env-var baseUrl=https://localhost:8443 --insecure
 node examples/browser/server.cjs
 ```
 
-다른 포트는 `--env-var baseUrl=http://localhost:포트`, 다른 회원은 `--env-var username=user2`를 사용합니다. 브라우저 가상 실습은 `http://127.0.0.1:18181/storage.html` 및 `/cookies.html`입니다. 실제 키를 가상 XSS·서명 예제나 온라인 디코더에 넣지 않습니다.
+다른 포트는 `--env-var baseUrl=https://localhost:포트`, 다른 회원은 `--env-var username=user2`를 사용합니다. 브라우저 가상 실습은 `http://127.0.0.1:18181/storage.html` 및 `/cookies.html`입니다. 실제 키를 가상 XSS·서명 예제나 온라인 디코더에 넣지 않습니다.
 
-최종 검증: Java 158개, Node 23개 통과. user1·user2 각각 HTTP 23요청·28검증 통과. JWT 변조·만료·claims·재발급·이름 최신성, BCrypt 저장·비교, 관리자 경계, 필터의 조기 JSON 오류·익명 통과, 컨트롤러 이전 URL 인가, 중복 재발급 제거, 동시에 처리되는 요청의 actor 격리를 포함합니다. 실행 보고서·DB·실제 인증 값은 커밋하지 않습니다.
+최종 검증: Java 174개, Node 23개 통과. user1·user2 각각 HTTP 23요청·28검증 통과. JWT 변조·만료·claims·재발급·이름 최신성, BCrypt 저장·비교, 관리자 경계, 필터의 조기 JSON 오류·익명 통과, 컨트롤러 이전 URL 인가, 중복 재발급 제거, 동시 요청의 컨텍스트 격리, 쿠키 속성·삭제, CORS 사전 요청·오류 응답을 포함합니다. HTTP 실습은 HTTPS localhost에서 진행했고, 별도 HTTPS 29검증으로 쿠키·CORS·문서·Boot JSON 설정 공유도 확인했습니다. 실행 보고서·DB·실제 인증 값은 커밋하지 않습니다.
 
 ## 원본과 범위
 
-기준은 [원본 122](https://github.com/jhs512/p-14181-2/tree/122)입니다. 기존 엔티티 비교·claims 타입 방어·환경변수 키 분리를 유지하고, 안전한 공백 파싱·실제 공개 경로·인증 값 로그 제거·필터 JSON 인코딩·비밀번호 바이트 경계를 보완했습니다. 단계별 차이와 검증은 각 강의 문서를 참고합니다.
+기준은 [원본 132](https://github.com/jhs512/p-14181-2/tree/132)입니다. 기존 엔티티 비교·claims 타입 방어·환경변수 키 분리를 유지하고, 안전한 공백 파싱·실제 공개 경로·인증 값 로그 제거·필터 JSON 인코딩·비밀번호 바이트 경계를 보완했습니다. 단계별 차이와 검증은 각 강의 문서를 참고합니다.
 
-과거 강의 문서는 당시의 중간 구현과 검증 결과를 기록합니다. 113~114·115~117·120~121강은 연관된 설명 또는 최종 차이가 없는 구간을 함께 정리했습니다. 123강 이후 코드는 적용하지 않았습니다.
+과거 강의 문서는 당시의 중간 구현과 검증 결과를 기록합니다. 113~114·115~117·120~121강은 연관된 설명 또는 최종 차이가 없는 구간을 함께 정리했습니다. 이번에는 123~124강을 묶고 코드 변경이 있는 125~132강은 각각 기록했습니다. 133강 이후 코드는 적용하지 않았습니다.
