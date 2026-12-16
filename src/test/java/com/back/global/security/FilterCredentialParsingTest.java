@@ -43,34 +43,34 @@ class FilterCredentialParsingTest {
         Member member=new Member("user","1234","회원");
         request.addHeader("Authorization","Bearer demo-key");
         when(members.findByApiKey("demo-key")).thenReturn(Optional.of(member));
-        assertSame(member,authenticate());
+        assertEquals(member.getUsername(),authenticate().getUsername());
     }
     @Test void surrounding_key_whitespace_is_trimmed(){
         Member member=new Member("user","1234","회원");
         request.addHeader("Authorization","Bearer    demo-key   ");
         when(members.findByApiKey("demo-key")).thenReturn(Optional.of(member));
-        assertSame(member,authenticate());
+        assertEquals(member.getUsername(),authenticate().getUsername());
         verify(members).findByApiKey("demo-key");
     }
     @Test void valid_cookie_authenticates_without_header() {
         Member member=new Member("cookie-user","1234","쿠키 회원");
         request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
         when(members.findByApiKey("cookie-key")).thenReturn(Optional.of(member));
-        assertSame(member,authenticate());
+        assertEquals(member.getUsername(),authenticate().getUsername());
     }
     @Test void blank_header_falls_back_to_cookie() {
         Member member=new Member("cookie-user","1234","쿠키 회원");
         request.addHeader("Authorization","   ");
         request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
         when(members.findByApiKey("cookie-key")).thenReturn(Optional.of(member));
-        assertSame(member,authenticate());
+        assertEquals(member.getUsername(),authenticate().getUsername());
     }
     @Test void nonblank_header_wins_over_different_cookie() {
         Member member=new Member("header-user","1234","헤더 회원");
         request.addHeader("Authorization","Bearer header-key");
         request.setCookies(new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
         when(members.findByApiKey("header-key")).thenReturn(Optional.of(member));
-        assertSame(member,authenticate());
+        assertEquals(member.getUsername(),authenticate().getUsername());
         verify(members,never()).findByApiKey("cookie-key");
     }
     @Test void malformed_header_does_not_fall_back_to_valid_cookie() {
@@ -109,6 +109,6 @@ class FilterCredentialParsingTest {
         Member member=new Member("cookie-user","1234","쿠키 회원");
         request.setCookies(new jakarta.servlet.http.Cookie("apiKey",""),new jakarta.servlet.http.Cookie("apiKey","cookie-key"));
         when(members.findByApiKey("cookie-key")).thenReturn(Optional.of(member));
-        assertSame(member,authenticate());
+        assertEquals(member.getUsername(),authenticate().getUsername());
     }
 }

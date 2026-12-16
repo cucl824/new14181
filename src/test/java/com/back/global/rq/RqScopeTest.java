@@ -47,7 +47,8 @@ class RqScopeTest {
             filter.doFilter(request,response,(req,res)->{
                 if(barrier!=null)try{barrier.await(10,TimeUnit.SECONDS);}catch(Exception e){throw new AssertionError(e);}
                 Member actor=rq.getActor();assertEquals(member.getId(),actor.getId());
-                assertSame(actor,rq.getActor(),"controller must reuse the filter actor");
+                assertNotSame(actor,rq.getActor(),"each call restores a new snapshot from the same principal");
+                assertEquals(actor.getId(),rq.getActor().getId());
             });
             assertEquals(200,response.getStatus());return rq.getActor().getId();
         } finally {

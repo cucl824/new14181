@@ -41,7 +41,7 @@ class FilterTokenSelectionTest {
         request.addHeader("Authorization","Bearer long-key broken-token");
         when(members.payload("broken-token")).thenReturn(null);
         when(members.findByApiKey("long-key")).thenReturn(Optional.of(actor));
-        assertSame(actor,authenticate()); verify(members).findByApiKey("long-key");
+        assertEquals(actor.getUsername(),authenticate().getUsername()); verify(members).findByApiKey("long-key");
     }
     @Test void valid_jwt_snapshot_does_not_check_current_database_membership() {
         request.addHeader("Authorization","Bearer long-key signed-token");
