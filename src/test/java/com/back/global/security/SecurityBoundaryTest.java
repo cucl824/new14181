@@ -53,4 +53,12 @@ class SecurityBoundaryTest {
         mvc.perform(get("/api/v1/adm/members")).andExpect(status().isUnauthorized());
         org.junit.jupiter.api.Assertions.assertNull(org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication());
     }
+    @Test void api_security_does_not_generate_a_form_login_or_redirect() throws Exception {
+        mvc.perform(get("/login")).andExpect(status().isNotFound());
+        mvc.perform(get("/logout")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/members/me"))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.resultCode").value("401-1"))
+                .andExpect(header().doesNotExist("Location")).andExpect(header().doesNotExist("WWW-Authenticate"));
+        mvc.perform(delete("/api/v1/members/logout")).andExpect(status().isOk());
+    }
 }
