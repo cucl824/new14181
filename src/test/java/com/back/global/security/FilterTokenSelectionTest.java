@@ -19,7 +19,7 @@ class FilterTokenSelectionTest {
     private Member authenticate() {
         request.setMethod("GET"); request.setRequestURI("/api/v1/members/me");
         var response=new org.springframework.mock.web.MockHttpServletResponse();
-        try {new CustomAuthenticationFilter(members,rq).doFilter(request,response,(req,res)->{});}
+        try {new CustomAuthenticationFilter(members,rq,tools.jackson.databind.json.JsonMapper.builder().build()).doFilter(request,response,(req,res)->{});}
         catch(Exception e){throw new AssertionError("Filter execution failed",e);}
         if(response.getStatus()>=400){
             var body=tools.jackson.databind.json.JsonMapper.builder().build().readValue(response.getContentAsByteArray(),java.util.Map.class);
